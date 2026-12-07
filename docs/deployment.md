@@ -1,5 +1,14 @@
 # Deployment handoff — helpex.dev and GitHub Pages
 
+> **Status update 2026-12-06 (ARN-48):** the GitHub Pages workflow
+> described below (`.github/workflows/deploy-pages.yml`) is present in
+> the repository and builds `out/` on pushes to `main`. Whether the
+> workflow is enabled/published on GitHub, and which host serves
+> `helpex.dev` in production, cannot be verified from the local checkout
+> and remains unconfirmed. `public/_headers` was also tightened in the
+> working tree (CSP `unsafe-inline` removed); GitHub Pages still ignores
+> `_headers`, so the header caveat below stands.
+
 ## GitHub Pages
 
 The repository workflow at `.github/workflows/deploy-pages.yml` builds and publishes `out/` whenever a commit reaches `main`. It can also be started manually from the repository’s **Actions** tab using **Build and deploy HelpeX website → Run workflow**. The run’s deployment job exposes the published URL, and GitHub shows the same address under **Settings → Pages**.

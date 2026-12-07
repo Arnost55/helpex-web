@@ -1,10 +1,10 @@
 # HelpeX public website
 
-Standalone Next.js + TypeScript static website for HelpeX. The project uses the saved Graphite + Sage theme board as a provisional reference because the newer Figma frames were not discoverable through the connected Figma tools during this sprint.
+Standalone Next.js + TypeScript static website for HelpeX. The project originally used the saved Graphite + Sage theme board as a provisional reference because the newer Figma frames were not discoverable through the connected Figma tools during that sprint; the shipped CSS has since diverged from those board values (see Design tokens).
 
 ## Design tokens
 
-The selected Graphite + Sage concept uses `#0E1211` for the base, `#1A1F1D` for raised surfaces, `#2A332F` for separators, `#D8DED8` for primary text, and `#79A996` for the semantic accent. Tokens are centralized in `app/globals.css`.
+Tokens are centralized in `app/globals.css`. Verified against the live file on 2026-12-06, the `:root` values are: `--bg: #101010`, `--surface: #171717`, `--surface-2: #1e1e1e`, `--surface-3: #262626`, `--line: #383838`, `--line-strong: #454545`, `--ink: #ececec`, `--accent: #9eb8ff`, plus `--green: #7dd3a8`, `--amber: #f5c879`, and `--teal: #8acad1`. The earlier Graphite + Sage board values (`#0E1211` base, `#79A996` accent, etc.) no longer match `globals.css` and are superseded by the values above.
 
 ## Run locally
 

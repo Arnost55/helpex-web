@@ -6,7 +6,7 @@
 - Contact fields are required/validated by the browser and length-limited. The email body and subject are URL-encoded before a `mailto:` handoff.
 - The site has no form submission endpoint and does not store contact data. The visitor's email client opens a draft; the visitor decides whether to send it.
 - Concept demo messages exist only in component state for the current page session and are explicitly not sent to a provider.
-- Cloudflare Pages `_headers` applies a restrictive same-origin policy, denies framing, disables camera/microphone/location, and sets content-type/referrer protections. `unsafe-inline` is retained for Next.js static hydration scripts; no `unsafe-eval` or external scripts are allowed.
+- Cloudflare Pages `_headers` applies a restrictive same-origin policy, denies framing, disables camera/microphone/location, and sets content-type/referrer protections. As of the uncommitted `public/_headers` change verified 2026-12-06, `script-src` and `style-src` are `'self'` only — the earlier `'unsafe-inline'` allowances were removed in the working tree (not yet committed); no `unsafe-eval` or external scripts are allowed.
 - All product demos are labeled as concepts and cannot invoke HelpeX tools.
 
 ## Limits

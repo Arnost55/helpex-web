@@ -18,3 +18,5 @@ The workspace, lifecycle trace, approval controls, and architecture explorer are
 ## Design source
 
 The connected Figma account did not expose a file search/list operation, and no current file key was available. The saved `HelpeX Theme Variations Board.png` identifies Graphite + Sage as the recommended theme. Its tokens and visual cues were used provisionally; this is not represented as a verified implementation of the latest Figma frame.
+
+> **Status update 2026-12-06 (ARN-48):** verified against the live `app/globals.css`, the shipped tokens are now `--bg: #101010` and `--accent: #9eb8ff` (plus the surface/line/ink scale in `:root`) — the Graphite + Sage board values no longer match the CSS. `README.md`'s Design tokens section was corrected accordingly; the public-copy boundaries above are unchanged.

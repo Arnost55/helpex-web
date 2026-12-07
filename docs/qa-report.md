@@ -1,5 +1,7 @@
 # QA report
 
+> **Status update 2026-12-06:** the checks below are the original sprint record and were not re-run in the documentation pass. Since then, `public/_headers` was tightened in the working tree (CSP `script-src`/`style-src` `'self'` only, `'unsafe-inline'` removed — see `security-review.md`). The GitHub Pages workflow (`.github/workflows/deploy-pages.yml`) is present in the repo; browser/Lighthouse/production-header verification remains open as noted below.
+
 ## Completed checks
 
 - `npm run build` — passed. Next.js generated a static export for all requested pages.
