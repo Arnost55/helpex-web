@@ -5,9 +5,11 @@
 > the repository and builds `out/` on pushes to `main`. Whether the
 > workflow is enabled/published on GitHub, and which host serves
 > `helpex.dev` in production, cannot be verified from the local checkout
-> and remains unconfirmed. `public/_headers` was also tightened in the
-> working tree (CSP `unsafe-inline` removed); GitHub Pages still ignores
-> `_headers`, so the header caveat below stands.
+> and remains unconfirmed. `public/_headers` serves as the base template
+> (`script-src 'self'; style-src 'self'`), and `npm run build` runs
+> `scripts/apply-csp-hashes.mjs` to generate `out/_headers` with exact
+> per-route SHA-256 hashes (no `'unsafe-inline'`). GitHub Pages still
+> ignores `_headers`, so the header caveat below stands.
 
 ## GitHub Pages
 
@@ -21,7 +23,7 @@ GitHub Pages does not apply the `_headers` file as response-header configuration
 
 ## Alternative: Cloudflare Pages
 
-This site is a Next.js static export. Cloudflare Pages is a compatible target; the build output is `out/` and the public `_headers` file is included in that output.
+This site is a Next.js static export. Cloudflare Pages is a compatible target; the build output is `out/` and `npm run build` generates `out/_headers` from `public/_headers` with per-route CSP SHA-256 hashes (using Cloudflare Pages `! Content-Security-Policy` detach rules to stay under the 2,000-byte per-line header limit while keeping `script-src` free of `'unsafe-inline'`). Note that Next.js's built-in `404.html` includes inline styles/scripts scoped to `/404.html`, `/404/`, and `/_not-found/`; when Cloudflare serves `404.html` for an arbitrary unknown URL, the fallback `/*` rule applies instead.
 
 1. Connect the website source to a Cloudflare Pages project, or upload the `out/` directory using Direct Upload.
 2. For a Git-connected build, use `npm run build` and output directory `out`.

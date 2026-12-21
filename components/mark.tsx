@@ -34,6 +34,7 @@ export function Icon({ name, size = 18 }: { name: string; size?: number }) {
     panel: <><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M10 5v14"/></>,
     gateway: <><rect x="5" y="6" width="14" height="5" rx="1"/><rect x="5" y="14" width="14" height="5" rx="1"/><path d="M8 8.5h.01M8 16.5h.01"/></>,
     memory: <><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M9 4v3M12 4v3M15 4v3M9 17v3M12 17v3M15 17v3M4 9h3M4 12h3M4 15h3M17 9h3M17 12h3M17 15h3"/></>,
+    history: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></>,
     settings: <><circle cx="12" cy="12" r="3"/><path d="m19 12 2-1-2-4-2 1-2-2 1-2-4-2-1 2H9L8 2 4 4l1 2-2 2-2-1-1 4 2 1v3l-2 1 2 4 2-1 2 2-1 2 4 2 1-2h3l1 2 4-2-1-2 2-2 2 1 2-4-2-1v-3Z"/></>,
   };
   return <svg {...common}>{paths[name] ?? paths.nodes}</svg>;
