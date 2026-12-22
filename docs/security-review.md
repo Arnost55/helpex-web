@@ -12,5 +12,13 @@
 ## Limits
 
 - Headers have not been verified on a deployed Cloudflare Pages response because no public deployment was authorized.
-- Browser-based visual/accessibility checks and Lighthouse measurements were blocked because the local preview server is isolated from the connected browser and the local browser binary is incomplete.
 - No independent penetration test or external security certification was performed.
+
+## Status update 2026-12-22 (ARN-30)
+
+Browser review was completed locally against the production static export (`out/`) with Playwright at 1280×720 and 390×844 on all seven routes.
+
+- Verified: zero console errors and zero failed network requests after adding `app/icon.svg` and disabling speculative `next/link` prefetch for the static export; all internal links resolve; `npm run build` and `npm run verify:export` pass with per-route CSP hashes.
+- Verified interactions: mobile nav open/close with Escape focus return, zone-specific approval cards and focus return, workspace send/approval/reset focus, release tab panels and copy feedback reset, contact form labels and copy-email feedback, architecture map keyboard navigation.
+- Verified layout: no horizontal page overflow at either viewport; primary controls meet the 44px touch target; no unlabeled form fields; no dangling `aria-controls` references.
+- Remaining limit: `_headers` still has not been exercised on a live Cloudflare Pages response; Python's local static server does not apply CSP headers.

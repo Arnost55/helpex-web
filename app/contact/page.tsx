@@ -14,7 +14,7 @@ export default function ContactPage() {
   return (
     <div className="bg-[#111110] text-[#F4F3EF]">
       <PageIntro
-        index="06 / 06"
+        index="06"
         eyebrow="CONTACT / PRIVATE ALPHA"
         title={
           <>

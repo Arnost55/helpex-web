@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/site-link";
 import {
   Activity,
   ArrowRight,
@@ -104,7 +104,7 @@ export default function DevelopersPage() {
   return (
     <div className="bg-[#111110] text-[#F4F3EF]">
       <PageIntro
-        index="04 / 06"
+        index="04"
         eyebrow="DEVELOPERS / EXTENSIBILITY"
         title={
           <>
@@ -128,7 +128,7 @@ export default function DevelopersPage() {
                   <li key={item.href}>
                     <a
                       href={item.href}
-                      className="block border-l border-transparent py-1.5 pl-4 text-[13px] text-[#9A9993] transition-colors duration-150 hover:border-[#D97706] hover:text-[#F4F3EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
+                      className="flex min-h-11 w-full items-center border-l border-transparent py-2 pl-4 text-[13px] text-[#9A9993] transition-colors duration-150 hover:border-[#D97706] hover:text-[#F4F3EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
                     >
                       {item.label}
                     </a>
@@ -158,7 +158,7 @@ export default function DevelopersPage() {
                 <div className="pt-1">
                   <Link
                     href="/architecture/"
-                    className="inline-flex items-center gap-2 text-[14px] font-medium text-[#F4F3EF] transition-colors duration-150 hover:text-[#D97706] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
+                    className="inline-flex min-h-11 items-center gap-2 text-[14px] font-medium text-[#F4F3EF] transition-colors duration-150 hover:text-[#D97706] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
                   >
                     Review the architecture
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -213,7 +213,7 @@ export default function DevelopersPage() {
                       <div
                         key={rule.step}
                         className={[
-                          "grid grid-cols-1 gap-4 p-5 transition-colors duration-200 hover:bg-[#1F1F1C] sm:grid-cols-[140px_minmax(0,1fr)] sm:items-start",
+                          "grid grid-cols-1 gap-4 p-5 sm:grid-cols-[140px_minmax(0,1fr)] sm:items-start",
                           index > 0 ? "border-t border-[#2A2A27]" : "",
                         ].join(" ")}
                       >
@@ -257,7 +257,12 @@ export default function DevelopersPage() {
                   </p>
                 </div>
 
-                <div className="overflow-x-auto rounded-[12px] border border-[#2A2A27] bg-[#181816]">
+                <div
+                  role="region"
+                  aria-label="Authorization tiers"
+                  tabIndex={0}
+                  className="overflow-x-auto rounded-[12px] border border-[#2A2A27] bg-[#181816]"
+                >
                   <table className="w-full min-w-[540px] border-collapse text-left">
                     <thead>
                       <tr className="border-b border-[#2A2A27] font-mono text-[11px] tracking-wider text-[#9A9993] uppercase">
@@ -316,7 +321,7 @@ export default function DevelopersPage() {
             <Reveal delay={4}>
               <section
                 id="alpha-status"
-                className="scroll-mt-24 rounded-[12px] border border-[#2A2A27] bg-[#181816] p-6 transition-[border-color,transform] duration-200 hover:border-[#D97706]/50 motion-safe:hover:-translate-y-0.5 sm:p-8"
+                className="scroll-mt-24 rounded-[12px] border border-[#2A2A27] bg-[#181816] p-6 sm:p-8"
               >
                 <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                   <div className="max-w-lg space-y-3">
@@ -340,9 +345,9 @@ export default function DevelopersPage() {
 
                   <Link
                     href="/contact/"
-                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[8px] bg-[#D97706] px-5 py-2.5 text-[14px] font-medium text-[#111110] transition-colors duration-150 hover:bg-[#EA8A1A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[8px] bg-[#D97706] px-5 py-2.5 text-[14px] font-medium text-[#111110] transition-colors duration-150 hover:bg-[#EA8A1A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
                   >
-                    Start a conversation
+                    Contact HelpeX
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </div>

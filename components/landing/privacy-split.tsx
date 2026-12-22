@@ -52,25 +52,25 @@ function FeatureCard({
   local?: boolean;
 }) {
   return (
-    <article className="flex h-full flex-col rounded-[16px] border border-[#2A2A27] bg-[#181816] p-6 transition-colors duration-200 hover:border-[#44443F] sm:p-8">
-      <div className="flex flex-wrap items-center gap-3 border-b border-[#2A2A27] pb-5">
+    <article className="flex h-full flex-col rounded-[16px] border border-hx-border bg-hx-surface p-6 sm:p-8">
+      <div className="flex flex-wrap items-center gap-3 border-b border-hx-border pb-5">
         <span
           className={[
-            "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[#2A2A27] bg-[#111110]",
-            local ? "text-[#D97706]" : "text-[#9A9993]",
+            "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-hx-border bg-hx-bg",
+            local ? "text-hx-amber" : "text-hx-muted",
           ].join(" ")}
         >
           {icon}
         </span>
-        <h3 className="font-display text-[21px] leading-tight font-semibold tracking-tight text-[#F4F3EF] sm:text-[24px]">
+        <h3 className="font-display text-[21px] leading-tight font-semibold tracking-tight text-hx-ink sm:text-[24px]">
           {title}
         </h3>
         <span
           className={[
-            "ml-auto inline-flex items-center gap-1.5 rounded-[6px] border bg-[#111110] px-2.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.06em] uppercase",
+            "ml-auto inline-flex items-center gap-1.5 rounded-[6px] border bg-hx-bg px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.06em] uppercase",
             local
-              ? "border-[#22C55E]/40 text-[#22C55E]"
-              : "border-[#2A2A27] text-[#9A9993]",
+              ? "border-hx-green/40 text-hx-green"
+              : "border-hx-border text-hx-muted",
           ].join(" ")}
         >
           {badge}
@@ -83,19 +83,19 @@ function FeatureCard({
             <span
               className={[
                 "mt-[9px] h-[5px] w-[5px] shrink-0 rounded-full",
-                local ? "bg-[#D97706]" : "bg-[#9A9993]",
+                local ? "bg-hx-amber" : "bg-hx-muted",
               ].join(" ")}
               aria-hidden="true"
             />
-            <p className="text-[14px] leading-relaxed text-[#9A9993]">
-              <strong className="font-medium text-[#F4F3EF]">{lead}</strong> {body}
+            <p className="text-sm leading-relaxed text-hx-muted">
+              <strong className="font-medium text-hx-ink">{lead}</strong> {body}
             </p>
           </li>
         ))}
       </ul>
 
       {note && (
-        <p className="mt-6 border-t border-[#2A2A27] pt-4 text-[12px] leading-relaxed text-[#9A9993]">
+        <p className="mt-6 border-t border-hx-border pt-4 text-xs leading-relaxed text-hx-muted">
           {note}
         </p>
       )}
@@ -107,24 +107,24 @@ export function PrivacySplit() {
   return (
     <section
       id="local-first"
-      className="scroll-mt-20 border-t border-[#2A2A27] bg-[#111110] py-20 sm:py-24"
+      className="scroll-mt-20 border-t border-hx-border bg-hx-bg py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
           <Reveal>
-            <p className="font-mono text-[11px] tracking-wider text-[#9A9993] uppercase">
-              02 / Local First
+            <p className="font-mono text-xs tracking-wider text-hx-muted uppercase">
+              02 / Local first
             </p>
           </Reveal>
           <Reveal delay={1}>
-            <h2 className="mt-2 font-display text-[32px] leading-tight font-semibold tracking-tight text-[#F4F3EF] sm:text-[40px]">
-              Local <span className="text-[#9A9993]">first.</span>
+            <h2 className="mt-2 font-display text-[32px] leading-tight font-semibold tracking-tight text-hx-ink sm:text-[40px]">
+              Local <span className="text-hx-muted">first.</span>
             </h2>
           </Reveal>
           <Reveal delay={2}>
-            <p className="mt-4 text-[15px] leading-relaxed text-[#9A9993] sm:text-base">
+            <p className="mt-4 text-[15px] leading-relaxed text-hx-muted sm:text-base">
               Core runs beside your gear on your own network.{" "}
-              <strong className="font-medium text-[#F4F3EF]">
+              <strong className="font-medium text-hx-ink">
                 Cloud features are optional.
               </strong>{" "}
               A request only leaves your network when you configure a cloud provider — and the gate
@@ -154,7 +154,7 @@ export function PrivacySplit() {
           </Reveal>
         </div>
 
-        <p className="mx-auto mt-8 max-w-2xl text-center text-[12px] leading-relaxed text-[#9A9993]">
+        <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-hx-muted">
           Private alpha. Audit and redaction logic exist in the codebase; the site does not claim
           tamper-proof logs or third-party certification.
         </p>

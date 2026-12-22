@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Copy, Cpu, Info, Monitor, Server, ShieldAlert, Terminal } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Copy, Cpu, ExternalLink, Info, Monitor, Server, ShieldAlert, Terminal } from "lucide-react";
 
 type PlatformKey = "desktop" | "raspberry-pi" | "linux";
 
@@ -18,7 +18,7 @@ interface PlatformSpec {
 }
 
 const FOCUS_RING =
-  "focus-visible:outline-2 focus-visible:outline-[#D97706] focus-visible:outline-offset-2";
+  "focus-visible:outline-2 focus-visible:outline-hx-amber focus-visible:outline-offset-2";
 
 const PLATFORMS: PlatformSpec[] = [
   {
@@ -31,7 +31,7 @@ const PLATFORMS: PlatformSpec[] = [
       "Native Slint UI binary target built for responsive local-first workflows without shipping a bundled browser runtime.",
     specs: [
       { label: "UI target", value: "Native Slint binary" },
-      { label: "Recommended", value: "8 GB RAM · 2+ CPU cores" },
+      { label: "Planning target", value: "8 GB RAM · 2+ CPU cores" },
       { label: "Binding", value: "Localhost (127.0.0.1)" },
     ],
     notes: [
@@ -86,12 +86,28 @@ const PLATFORMS: PlatformSpec[] = [
 export function ReleaseTabs() {
   const [activeKey, setActiveKey] = useState<PlatformKey>("desktop");
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
+  const copyTimer = useRef<number | null>(null);
 
   const activeIndex = PLATFORMS.findIndex((p) => p.key === activeKey);
   const current = PLATFORMS[activeIndex] ?? PLATFORMS[0];
-  const CurrentIcon = current.icon;
+
+  useEffect(() => {
+    return () => {
+      if (copyTimer.current !== null) {
+        window.clearTimeout(copyTimer.current);
+      }
+    };
+  }, []);
+
+  function clearCopyTimer() {
+    if (copyTimer.current !== null) {
+      window.clearTimeout(copyTimer.current);
+      copyTimer.current = null;
+    }
+  }
 
   function selectPlatform(key: PlatformKey) {
+    clearCopyTimer();
     setActiveKey(key);
     setCopyState("idle");
   }
@@ -104,6 +120,8 @@ export function ReleaseTabs() {
     try {
       await navigator.clipboard.writeText(current.command);
       setCopyState("copied");
+      clearCopyTimer();
+      copyTimer.current = window.setTimeout(() => setCopyState("idle"), 1800);
     } catch {
       setCopyState("error");
     }
@@ -111,23 +129,20 @@ export function ReleaseTabs() {
 
   return (
     <div className="space-y-6">
-      {/* Versioned release card */}
-      <div className="overflow-hidden rounded-xl border border-[#2A2A27] bg-[#181816] text-[#F4F3EF]">
-        {/* Card header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#2A2A27] bg-[#111110] px-5 py-4 sm:px-6">
+      <div className="overflow-hidden rounded-xl border border-hx-border bg-hx-surface text-hx-ink">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hx-border bg-hx-bg px-5 py-4 sm:px-6">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-sm font-semibold text-[#F4F3EF]">v0.4-alpha</span>
-            <span className="text-[#44443F]">·</span>
-            <span className="font-mono text-xs text-[#9A9993]">Private Alpha · Source Build</span>
+            <span className="font-mono text-sm font-semibold text-hx-ink">v0.4-alpha</span>
+            <span className="text-hx-border-hover">·</span>
+            <span className="font-mono text-xs text-hx-muted">Private Alpha · Source Build</span>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D97706]/40 bg-[#D97706]/10 px-3 py-1 font-mono text-[11px] font-medium text-[#D97706]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-hx-amber/40 bg-hx-amber/10 px-3 py-1 font-mono text-[11px] font-medium text-hx-amber">
             <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
             Pending public release
           </span>
         </div>
 
         <div className="p-5 sm:p-6">
-          {/* Platform tablist */}
           <div
             role="tablist"
             aria-label="Release platform targets"
@@ -160,26 +175,26 @@ export function ReleaseTabs() {
                     selectPlatform(nextKey);
                     document.getElementById(`release-tab-${nextKey}`)?.focus();
                   }}
-                  className={`flex items-center gap-3 rounded-lg border px-4 py-3 text-left transition-all duration-150 motion-safe:hover:-translate-y-0.5 ${
+                  className={`flex min-h-16 items-center gap-3 rounded-lg border px-4 py-3 text-left transition-all duration-150 motion-safe:hover:-translate-y-0.5 ${
                     isSelected
-                      ? "border-[#D97706] bg-[#1F1F1C] text-[#F4F3EF]"
-                      : "border-[#2A2A27] bg-[#111110] text-[#9A9993] hover:border-[#44443F] hover:text-[#F4F3EF]"
+                      ? "border-hx-amber bg-hx-surface-hover text-hx-ink"
+                      : "border-hx-border bg-hx-bg text-hx-muted hover:border-hx-border-hover hover:text-hx-ink"
                   } ${FOCUS_RING}`}
                 >
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border ${
                       isSelected
-                        ? "border-[#D97706]/40 bg-[#D97706]/10 text-[#D97706]"
-                        : "border-[#2A2A27] bg-[#181816] text-[#9A9993]"
+                        ? "border-hx-amber/40 bg-hx-amber/10 text-hx-amber"
+                        : "border-hx-border bg-hx-surface text-hx-muted"
                     }`}
                   >
                     <PlatformIcon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-display text-sm font-semibold text-[#F4F3EF]">
+                    <span className="block font-display text-sm font-semibold text-hx-ink">
                       {platform.label}
                     </span>
-                    <span className="block truncate font-mono text-[11px] text-[#9A9993]">
+                    <span className="block truncate font-mono text-[11px] text-hx-muted">
                       {platform.subtitle}
                     </span>
                   </span>
@@ -188,148 +203,145 @@ export function ReleaseTabs() {
             })}
           </div>
 
-          {/* Tab panel */}
-          <div
-            role="tabpanel"
-            id={`release-panel-${current.key}`}
-            aria-labelledby={`release-tab-${current.key}`}
-            className="mt-5 space-y-5 rounded-xl border border-[#2A2A27] bg-[#111110] p-5"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D97706]/30 bg-[#D97706]/10 text-[#D97706]">
-                  <CurrentIcon className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="font-display text-lg font-semibold text-[#F4F3EF]">
-                    {current.label}{" "}
-                    <span className="font-mono text-xs font-normal text-[#9A9993]">
-                      ({current.subtitle})
+          {PLATFORMS.map((platform) => {
+            const isActive = platform.key === activeKey;
+            const PlatformIcon = platform.icon;
+            return (
+              <div
+                key={platform.key}
+                role="tabpanel"
+                id={`release-panel-${platform.key}`}
+                aria-labelledby={`release-tab-${platform.key}`}
+                hidden={!isActive}
+                className="mt-5 space-y-5 rounded-xl border border-hx-border bg-hx-bg p-5"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-hx-amber/30 bg-hx-amber/10 text-hx-amber">
+                      <PlatformIcon className="h-4 w-4" aria-hidden="true" />
                     </span>
-                  </h3>
-                  <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#9A9993]">
-                    {current.summary}
-                  </p>
-                </div>
-              </div>
-              <span className="rounded-md border border-[#2A2A27] bg-[#181816] px-2.5 py-1 font-mono text-[11px] text-[#9A9993]">
-                {current.target}
-              </span>
-            </div>
-
-            {/* Key specs */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {current.specs.map((spec) => (
-                <div
-                  key={spec.label}
-                  className="rounded-lg border border-[#2A2A27] bg-[#181816] px-3.5 py-3"
-                >
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-[#9A9993]">
-                    {spec.label}
+                    <div>
+                      <h3 className="font-display text-lg font-semibold text-hx-ink">
+                        {platform.label}{" "}
+                        <span className="font-mono text-xs font-normal text-hx-muted">
+                          ({platform.subtitle})
+                        </span>
+                      </h3>
+                      <p className="mt-1 max-w-2xl text-sm leading-relaxed text-hx-muted">
+                        {platform.summary}
+                      </p>
+                    </div>
                   </div>
-                  <div className="mt-1 text-sm font-medium text-[#F4F3EF]">{spec.value}</div>
+                  <span className="rounded-md border border-hx-border bg-hx-surface px-2.5 py-1 font-mono text-[11px] text-hx-muted">
+                    {platform.target}
+                  </span>
                 </div>
-              ))}
-            </div>
 
-            {/* Setup notes */}
-            <ul className="space-y-2 text-sm text-[#9A9993]">
-              {current.notes.map((note) => (
-                <li key={note} className="flex items-start gap-2.5">
-                  <span
-                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#22C55E]"
-                    aria-hidden="true"
-                  />
-                  <span>{note}</span>
-                </li>
-              ))}
-            </ul>
-
-            {/* SHA-256 verification command block */}
-            <div className="overflow-hidden rounded-lg border border-[#2A2A27] bg-[#181816]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2A2A27] px-3.5 py-2">
-                <div className="flex items-center gap-2 font-mono text-[11px] text-[#9A9993]">
-                  <Terminal className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
-                  <span>SHA-256 verification</span>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {platform.specs.map((spec) => (
+                    <div
+                      key={spec.label}
+                      className="rounded-lg border border-hx-border bg-hx-surface px-3.5 py-3"
+                    >
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-hx-muted">
+                        {spec.label}
+                      </div>
+                      <div className="mt-1 text-sm font-medium text-hx-ink">{spec.value}</div>
+                    </div>
+                  ))}
                 </div>
-                <span className="rounded bg-[#D97706]/10 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#D97706]">
-                  PENDING PUBLIC RELEASE
-                </span>
-              </div>
 
-              <div className="flex items-center justify-between gap-3 px-3.5 py-3">
-                <code className="min-w-0 flex-1 overflow-x-auto font-mono text-xs text-[#F4F3EF]">
-                  {current.command}
-                </code>
-                <button
-                  type="button"
-                  onClick={copyCommand}
-                  aria-label="Copy SHA-256 verification command"
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#2A2A27] bg-[#111110] px-2.5 py-1.5 font-mono text-[11px] text-[#F4F3EF] transition-colors duration-150 hover:border-[#44443F] hover:bg-[#1F1F1C] ${FOCUS_RING}`}
+                <ul className="space-y-2 text-sm text-hx-muted">
+                  {platform.notes.map((note) => (
+                    <li key={note} className="flex items-start gap-2.5">
+                      <span
+                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-hx-green"
+                        aria-hidden="true"
+                      />
+                      <span>{note}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <a
+                  href="https://github.com/helpex-dev/helpex"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-hx-ink transition-colors duration-150 hover:text-hx-amber"
                 >
-                  {copyState === "copied" ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-[#22C55E]" aria-hidden="true" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5 text-[#9A9993]" aria-hidden="true" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-              </div>
+                  View source on GitHub
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
 
-              <div className="flex items-start gap-2 border-t border-[#2A2A27] bg-[#111110]/70 px-3.5 py-2.5 font-mono text-[11px] text-[#9A9993]">
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A9993]" aria-hidden="true" />
-                <span aria-live="polite">
-                  {copyState === "error"
-                    ? "Clipboard unavailable. Select and copy the verification command manually."
-                    : "Checksums are published alongside signed release builds. No pre-built public binary or hash is shipped yet."}
-                </span>
+                <div className="overflow-hidden rounded-lg border border-hx-border bg-hx-surface">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hx-border px-3.5 py-2">
+                    <div className="flex items-center gap-2 font-mono text-[11px] text-hx-muted">
+                      <Terminal className="h-3.5 w-3.5 text-hx-amber" aria-hidden="true" />
+                      <span>SHA-256 verification</span>
+                    </div>
+                    <span className="rounded bg-hx-amber/10 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-hx-amber">
+                      PENDING PUBLIC RELEASE
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 px-3.5 py-3">
+                    <code className="min-w-0 flex-1 overflow-x-auto font-mono text-xs text-hx-ink">
+                      {platform.command}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={copyCommand}
+                      aria-label={
+                        copyState === "copied"
+                          ? "Verification command copied"
+                          : "Copy SHA-256 verification command"
+                      }
+                      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-hx-border bg-hx-bg px-2.5 py-1.5 font-mono text-[11px] text-hx-ink transition-colors duration-150 hover:border-hx-border-hover hover:bg-hx-surface-hover ${FOCUS_RING}`}
+                    >
+                      {copyState === "copied" ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-hx-green" aria-hidden="true" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5 text-hx-muted" aria-hidden="true" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="flex items-start gap-2 border-t border-hx-border bg-hx-bg/70 px-3.5 py-2.5 font-mono text-[11px] text-hx-muted">
+                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-hx-muted" aria-hidden="true" />
+                    <span aria-live="polite">
+                      {copyState === "error"
+                        ? "Clipboard unavailable. Select and copy the verification command manually."
+                        : copyState === "copied"
+                          ? "Verification command copied to clipboard."
+                          : "Checksums are published alongside signed release builds. No pre-built public binary or hash is shipped yet."}
+                    </span>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Slint vs Webview Memory comparison strip */}
-      <div className="rounded-xl border border-[#2A2A27] bg-[#181816] p-5 text-[#F4F3EF]">
+      <div className="rounded-xl border border-hx-border bg-hx-surface p-5 text-hx-ink">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
-          <h3 className="font-display text-sm font-semibold text-[#F4F3EF]">
-            Slint vs. Webview Memory Target
+          <h3 className="font-display text-sm font-semibold text-hx-ink">
+            Runtime footprint target
           </h3>
-          <span className="font-mono text-[11px] text-[#9A9993]">
-            Illustrative architectural target
+          <span className="font-mono text-[11px] text-hx-muted">
+            Design target — not a benchmark
           </span>
         </div>
-
-        <div className="space-y-3">
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between font-mono text-xs">
-              <span className="text-[#F4F3EF]">Native Slint UI</span>
-              <span className="font-semibold text-[#22C55E]">~14 MB RAM</span>
-            </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#111110] border border-[#2A2A27]">
-              <div className="h-full w-[8%] rounded-full bg-[#22C55E]" aria-hidden="true" />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between font-mono text-xs">
-              <span className="text-[#9A9993]">Typical Webview / Electron shell</span>
-              <span className="text-[#9A9993]">~180–350 MB RAM</span>
-            </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#111110] border border-[#2A2A27]">
-              <div className="h-full w-[92%] rounded-full bg-[#44443F]" aria-hidden="true" />
-            </div>
-          </div>
-        </div>
-
-        <p className="mt-3 font-mono text-[11px] text-[#9A9993]">
-          Architectural target for lightweight home servers and Raspberry Pi hardware — not a
-          published benchmark of a shipped release.
+        <p className="text-sm leading-relaxed text-hx-muted">
+          HelpeX targets a native Slint desktop UI that avoids bundling a browser runtime. No
+          measured RAM figure is published yet, so treat footprint claims as design goals rather
+          than benchmarks.
         </p>
       </div>
     </div>

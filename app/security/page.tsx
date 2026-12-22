@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/site-link";
 import {
   Activity,
   ArrowRight,
@@ -41,7 +41,7 @@ export default function SecurityPage() {
   return (
     <div className="bg-[#111110] font-sans text-[#F4F3EF]">
       <PageIntro
-        index="03 / 06"
+        index="03"
         eyebrow="SECURITY / PERMISSION MODEL"
         title={
           <>
@@ -172,14 +172,14 @@ export default function SecurityPage() {
                   <button
                     type="button"
                     disabled
-                    className="cursor-not-allowed rounded-[8px] border border-[#2A2A27] bg-[#111110] px-4 py-2.5 text-[13px] font-medium text-[#9A9993] opacity-75"
+                    className="min-h-11 cursor-not-allowed rounded-[8px] border border-[#2A2A27] bg-[#111110] px-4 py-2.5 text-[13px] font-medium text-[#9A9993] opacity-75"
                   >
                     Reject · illustrative
                   </button>
                   <button
                     type="button"
                     disabled
-                    className="cursor-not-allowed rounded-[8px] border border-[#D97706]/40 bg-[#D97706]/15 px-4 py-2.5 text-[13px] font-medium text-[#D97706] opacity-75"
+                    className="min-h-11 cursor-not-allowed rounded-[8px] border border-[#D97706]/40 bg-[#D97706]/15 px-4 py-2.5 text-[13px] font-medium text-[#D97706] opacity-75"
                   >
                     Approve · illustrative
                   </button>
@@ -203,7 +203,7 @@ export default function SecurityPage() {
               const delay = (idx + 1) as 1 | 2 | 3;
               return (
                 <Reveal key={item.id} delay={delay} className="h-full">
-                  <div className="flex h-full flex-col rounded-[12px] border border-[#2A2A27] bg-[#181816] p-6 transition-[border-color,transform] duration-200 hover:border-[#44443F] motion-safe:hover:-translate-y-0.5">
+                  <div className="flex h-full flex-col rounded-[12px] border border-[#2A2A27] bg-[#181816] p-6">
                     <div className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#2A2A27] bg-[#111110] text-[#D97706]">
                       <IconComponent className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
                     </div>

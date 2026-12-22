@@ -25,16 +25,16 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://helpex.dev"),
   title: {
-    default: "helpex.dev — Private local AI home companion",
+    default: "HelpeX — Local-first, permissioned AI for your home",
     template: "%s — HelpeX",
   },
   description:
-    "A local-first, privacy-respecting AI home companion built in Rust with a native Slint UI. Connects directly to Frigate NVR, ONVIF cameras, and Jablotron JA-100 with fail-closed permission gates.",
+    "HelpeX is a local-first personal AI agent platform in private alpha, built around explicit permission gates and optional local integrations.",
   applicationName: "HelpeX",
   openGraph: {
-    title: "helpex.dev — Private local AI home companion",
+    title: "HelpeX — Local-first, permissioned AI for your home",
     description:
-      "A local-first, privacy-respecting AI home companion built in Rust with a native Slint UI. Connects directly to Frigate NVR, ONVIF cameras, and Jablotron JA-100 with fail-closed permission gates.",
+      "A local-first personal AI agent platform in private alpha, built around explicit permission gates and optional local integrations.",
     url: "https://helpex.dev",
     siteName: "HelpeX",
     images: [{ url: "/og.svg", width: 1200, height: 630, alt: "HelpeX" }],

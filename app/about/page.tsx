@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/site-link";
 import {
   ArrowRight,
   CheckCircle2,
@@ -51,7 +51,7 @@ export default function AboutPage() {
   return (
     <div className="bg-[#111110] text-[#F4F3EF]">
       <PageIntro
-        index="05 / 06"
+        index="05"
         eyebrow="ABOUT / HELPEX"
         title={
           <>
@@ -93,7 +93,7 @@ export default function AboutPage() {
                 <div className="pt-1">
                   <Link
                     href="/security/"
-                    className="inline-flex items-center gap-2 text-[14px] font-medium text-[#F4F3EF] transition-colors duration-150 hover:text-[#D97706] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
+                    className="inline-flex min-h-11 items-center gap-2 text-[14px] font-medium text-[#F4F3EF] transition-colors duration-150 hover:text-[#D97706] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
                   >
                     Explore the security approach
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -127,7 +127,7 @@ export default function AboutPage() {
                   key={principle.number}
                   delay={((index % 4) + 1) as 1 | 2 | 3 | 4}
                 >
-                  <article className="flex h-full flex-col justify-between rounded-[12px] border border-[#2A2A27] bg-[#181816] p-6 transition-[border-color,transform] duration-200 hover:border-[#D97706]/50 motion-safe:hover:-translate-y-0.5">
+                  <article className="flex h-full flex-col justify-between rounded-[12px] border border-[#2A2A27] bg-[#181816] p-6">
                     <div className="flex items-center justify-between gap-4">
                       <span className="font-mono text-[12px] font-medium text-[#D97706]">
                         {principle.number}
@@ -156,7 +156,7 @@ export default function AboutPage() {
       <section className="border-t border-[#2A2A27] py-16 lg:py-24">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <Reveal>
-            <div className="rounded-[12px] border border-[#2A2A27] bg-[#181816] p-6 transition-[border-color,transform] duration-200 hover:border-[#44443F] sm:p-10">
+            <div className="rounded-[12px] border border-[#2A2A27] bg-[#181816] p-6 sm:p-10">
               <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
                 <div className="max-w-2xl space-y-4">
                   <div className="flex flex-wrap items-center gap-3">
@@ -184,9 +184,9 @@ export default function AboutPage() {
 
                 <Link
                   href="/contact/"
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[8px] bg-[#D97706] px-5 py-2.5 text-[14px] font-medium text-[#111110] transition-colors duration-150 hover:bg-[#EA8A1A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[8px] bg-[#D97706] px-5 py-2.5 text-[14px] font-medium text-[#111110] transition-colors duration-150 hover:bg-[#EA8A1A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
                 >
-                  Get in touch
+                  Contact HelpeX
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import {
   Activity,
   ArrowRight,
@@ -41,6 +41,25 @@ export function WorkspaceDemo() {
   const [messages, setMessages] = useState<string[]>([]);
   const [value, setValue] = useState("");
   const [model, setModel] = useState("Core model");
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  const approveRef = useRef<HTMLButtonElement>(null);
+  const interacted = useRef(false);
+
+  useEffect(() => {
+    if (!interacted.current) return;
+    if (decision === "pending") approveRef.current?.focus();
+    else statusRef.current?.focus();
+  }, [decision]);
+
+  function decide(next: Decision) {
+    interacted.current = true;
+    setDecision(next);
+  }
+
+  function resetDecision() {
+    interacted.current = true;
+    setDecision("pending");
+  }
 
   function send(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -52,7 +71,8 @@ export function WorkspaceDemo() {
 
   return (
     <div
-      className="overflow-hidden rounded-xl border border-[#2A2A27] bg-[#181816] text-[#F4F3EF] transition-colors duration-200 hover:border-[#44443F]"
+      role="region"
+      className="overflow-hidden rounded-xl border border-[#2A2A27] bg-[#181816] text-[#F4F3EF]"
       aria-label="Interactive HelpeX concept demonstration"
     >
       {/* Top window bar */}
@@ -74,7 +94,7 @@ export function WorkspaceDemo() {
       {/* Main layout */}
       <div className="grid grid-cols-1 lg:grid-cols-[190px_1fr_270px]">
         {/* Sidebar */}
-        <aside className="hidden flex-col justify-between border-r border-[#2A2A27] bg-[#111110]/60 p-3 lg:flex">
+        <aside aria-label="Workspace sections" className="hidden flex-col justify-between border-r border-[#2A2A27] bg-[#111110]/60 p-3 lg:flex">
           <div className="space-y-1">
             <div className="mb-3 px-2.5 py-1 font-mono text-xs font-semibold tracking-wider text-[#D97706]">
               //
@@ -128,7 +148,7 @@ export function WorkspaceDemo() {
                   id="model-select"
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
-                  className={`appearance-none rounded-lg border border-[#2A2A27] bg-[#111110] py-1.5 pl-3 pr-8 font-mono text-xs text-[#F4F3EF] transition-colors duration-150 hover:border-[#44443F] ${FOCUS_RING}`}
+                  className={`min-h-11 appearance-none rounded-lg border border-[#2A2A27] bg-[#111110] py-1.5 pl-3 pr-8 font-mono text-xs text-[#F4F3EF] transition-colors duration-150 hover:border-[#44443F] ${FOCUS_RING}`}
                 >
                   <option value="Core model">Core model</option>
                   <option value="Local model">Local model</option>
@@ -142,7 +162,7 @@ export function WorkspaceDemo() {
             </div>
 
             {/* Messages */}
-            <div className="space-y-3">
+            <div className="space-y-3" aria-live="polite">
               <div className="flex items-start gap-3">
                 <div
                   className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#2A2A27] bg-[#111110] font-mono text-[11px] font-semibold text-[#D97706]"
@@ -257,7 +277,7 @@ export function WorkspaceDemo() {
                 onChange={(e) => setValue(e.target.value.slice(0, 400))}
                 maxLength={400}
                 placeholder="Ask HelpeX to think through a task…"
-                className="w-full resize-none bg-transparent px-1 py-1 text-sm text-[#F4F3EF] placeholder:text-[#9A9993] focus:outline-none"
+                className="min-h-11 w-full resize-none bg-transparent px-1 py-1 text-sm text-[#F4F3EF] placeholder:text-[#9A9993] focus:outline-none"
               />
               <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#2A2A27] pt-2">
                 <div className="flex items-center gap-2">
@@ -265,18 +285,18 @@ export function WorkspaceDemo() {
                     type="button"
                     disabled
                     aria-label="Attachments are unavailable in this concept"
-                    className="flex h-7 w-7 cursor-not-allowed items-center justify-center rounded-md border border-[#2A2A27] bg-[#181816] text-[#9A9993]/50"
+                    className="flex h-11 w-11 cursor-not-allowed items-center justify-center rounded-md border border-[#2A2A27] bg-[#181816] text-[#9A9993]/50"
                   >
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Plus className="h-4 w-4" aria-hidden="true" />
                   </button>
-                  <span className="font-mono text-[11px] text-[#9A9993]">Concept only</span>
+                  <span className="font-mono text-xs text-[#9A9993]">Concept only</span>
                 </div>
                 <button
                   type="submit"
-                  aria-label="Add message to concept"
-                  className={`flex h-7 w-7 items-center justify-center rounded-md bg-[#D97706] text-[#111110] transition-all duration-150 hover:bg-[#EA8A1A] motion-safe:hover:-translate-y-0.5 ${FOCUS_RING}`}
+                  aria-label="Send message to concept demo"
+                  className={`flex h-11 w-11 items-center justify-center rounded-md bg-[#D97706] text-[#111110] transition-all duration-150 hover:bg-[#EA8A1A] motion-safe:hover:-translate-y-0.5 ${FOCUS_RING}`}
                 >
-                  <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowUp className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             </form>
@@ -287,7 +307,7 @@ export function WorkspaceDemo() {
         </div>
 
         {/* Permission rail */}
-        <aside className="flex flex-col justify-between gap-4 border-t border-[#2A2A27] bg-[#111110]/60 p-4 lg:border-l lg:border-t-0">
+        <aside aria-label="Permission gate" className="flex flex-col justify-between gap-4 border-t border-[#2A2A27] bg-[#111110]/60 p-4 lg:border-l lg:border-t-0">
           <div>
             <div className="flex items-center justify-between pb-3">
               <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-[#9A9993]">
@@ -326,17 +346,18 @@ export function WorkspaceDemo() {
                 <button
                   type="button"
                   disabled={decision !== "pending"}
-                  onClick={() => setDecision("rejected")}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#2A2A27] bg-[#111110] px-3 py-2 text-xs font-medium text-[#F4F3EF] transition-all duration-150 hover:border-[#C2410C] hover:bg-[#C2410C]/10 hover:text-[#F4F3EF] disabled:cursor-not-allowed disabled:opacity-45 motion-safe:hover:-translate-y-0.5 ${FOCUS_RING}`}
+                  onClick={() => decide("rejected")}
+                  className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-[#2A2A27] bg-[#111110] px-3 py-2 text-xs font-medium text-[#F4F3EF] transition-all duration-150 hover:border-[#C2410C] hover:bg-[#C2410C]/10 hover:text-[#F4F3EF] disabled:cursor-not-allowed disabled:opacity-45 motion-safe:hover:-translate-y-0.5 ${FOCUS_RING}`}
                 >
                   <XCircle className="h-3.5 w-3.5 text-[#C2410C]" aria-hidden="true" />
                   Reject
                 </button>
                 <button
+                  ref={approveRef}
                   type="button"
                   disabled={decision !== "pending"}
-                  onClick={() => setDecision("approved")}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#D97706] px-3 py-2 text-xs font-semibold text-[#111110] transition-all duration-150 hover:bg-[#EA8A1A] disabled:cursor-not-allowed disabled:opacity-45 motion-safe:hover:-translate-y-0.5 ${FOCUS_RING}`}
+                  onClick={() => decide("approved")}
+                  className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[#D97706] px-3 py-2 text-xs font-semibold text-[#111110] transition-all duration-150 hover:bg-[#EA8A1A] disabled:cursor-not-allowed disabled:opacity-45 motion-safe:hover:-translate-y-0.5 ${FOCUS_RING}`}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Approve
@@ -344,6 +365,8 @@ export function WorkspaceDemo() {
               </div>
 
               <p
+                ref={statusRef}
+                tabIndex={-1}
                 aria-live="polite"
                 className={`mt-3 font-mono text-[11px] leading-snug ${
                   decision === "approved"
@@ -359,6 +382,16 @@ export function WorkspaceDemo() {
                     ? "Concept approved · no action executed."
                     : "Concept rejected · no action executed."}
               </p>
+
+              {decision !== "pending" && (
+                <button
+                  type="button"
+                  onClick={resetDecision}
+                  className="mt-2 inline-flex min-h-10 items-center rounded-md px-1 font-mono text-[11px] text-[#9A9993] transition-colors duration-150 hover:text-[#F4F3EF]"
+                >
+                  Reset demo
+                </button>
+              )}
             </div>
           </div>
 

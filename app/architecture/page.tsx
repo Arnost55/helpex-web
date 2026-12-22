@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/site-link";
 import {
   ArrowRight,
   Camera,
@@ -105,7 +105,7 @@ export default function ArchitecturePage() {
   return (
     <div className="bg-[#111110] font-sans text-[#F4F3EF]">
       <PageIntro
-        index="02 / 06"
+        index="02"
         eyebrow="ARCHITECTURE / SYSTEM MAP"
         title={
           <>
@@ -184,7 +184,7 @@ export default function ArchitecturePage() {
               const delay = (idx + 1) as 1 | 2 | 3;
               return (
                 <Reveal key={spec.id} delay={delay} className="h-full">
-                  <article className="flex h-full flex-col justify-between rounded-[12px] border border-[#2A2A27] bg-[#181816] p-6 transition-[border-color,background-color,transform] duration-200 hover:border-[#D97706]/50 hover:bg-[#1F1F1C] motion-safe:hover:-translate-y-0.5">
+                  <article className="flex h-full flex-col justify-between rounded-[12px] border border-[#2A2A27] bg-[#181816] p-6">
                     <div>
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[#2A2A27] bg-[#111110] text-[#D97706]">
@@ -333,7 +333,7 @@ export default function ArchitecturePage() {
                 </p>
                 <Link
                   href="/security/"
-                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#D97706] transition-colors duration-150 hover:text-[#EA8A1A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-[#D97706] transition-colors duration-150 hover:text-[#EA8A1A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
                 >
                   Read about the security model
                   <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
@@ -359,7 +359,7 @@ export default function ArchitecturePage() {
             href="/developers/"
             className="inline-flex items-center gap-2 rounded-[8px] bg-[#D97706] px-5 py-3 text-[14px] font-medium text-[#111110] transition-colors duration-200 hover:bg-[#EA8A1A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
           >
-            Developer overview
+            Developer docs
             <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
           </Link>
         </div>
