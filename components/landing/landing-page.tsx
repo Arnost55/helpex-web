@@ -1,63 +1,8 @@
 import Link from "@/components/site-link";
-import {
-  ArrowDownRight,
-  ArrowRight,
-  Cpu,
-  Lock,
-  MessageSquare,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
-import { CompanionPreview } from "@/components/landing/companion-preview";
-import { HeroField } from "@/components/landing/hero-field";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { PermissionMatrix } from "@/components/landing/permission-matrix";
 import { PrivacySplit } from "@/components/landing/privacy-split";
 import { Reveal } from "@/components/landing/reveal";
-
-const USE_CASES = [
-  {
-    icon: MessageSquare,
-    title: "Natural household help",
-    description:
-      "Ask everyday questions, check camera status, and set quiet reminders without bouncing between smart-home apps.",
-  },
-  {
-    icon: Sparkles,
-    title: "Local routines",
-    description:
-      "Automations run on your own network when you configure them — no cloud tracking or surprise subscription walls.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Permissioned controls",
-    description:
-      "Connect Jablotron alarms and Frigate NVR through rules that ask before anything changes state.",
-  },
-];
-
-const PILLARS = [
-  {
-    icon: MessageSquare,
-    label: "01",
-    title: "Natural conversation",
-    description:
-      "Use text or local voice on your own hardware. No cloud account is required for local features.",
-  },
-  {
-    icon: Lock,
-    label: "02",
-    title: "Fail-closed privacy",
-    description:
-      "State-changing actions go through Guard. Critical actions stay blocked until you explicitly approve them.",
-  },
-  {
-    icon: Cpu,
-    label: "03",
-    title: "Hardware harmony",
-    description:
-      "A Rust core designed to run alongside your existing gear — a Raspberry Pi, mini PC, or home server.",
-  },
-];
 
 const INTEGRATIONS = [
   "Frigate NVR",
@@ -67,46 +12,48 @@ const INTEGRATIONS = [
   "MCP tools",
 ] as const;
 
+const STEPS = [
+  {
+    number: "01",
+    title: "Ask naturally",
+    description:
+      "Use text or local voice to ask a question, check a camera, or start a routine.",
+  },
+  {
+    number: "02",
+    title: "Guard evaluates",
+    description:
+      "Every proposed action is checked against its permission tier before it runs.",
+  },
+  {
+    number: "03",
+    title: "You approve",
+    description:
+      "State-changing or sensitive actions wait for your explicit approval.",
+  },
+] as const;
+
 export function LandingPage() {
   return (
     <div className="bg-hx-bg text-hx-ink">
-      <section id="features" className="relative isolate scroll-mt-20 overflow-hidden">
-        <div className="hx-hero-bg" aria-hidden="true" />
-
-        <div className="relative mx-auto max-w-6xl px-5 pt-10 pb-12 sm:px-8 sm:pt-12 sm:pb-14">
-          <Reveal
-            immediate
-            className="mx-auto flex max-w-3xl flex-col items-center text-center"
-          >
-            <p className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-hx-border bg-hx-surface px-3 py-1 font-mono text-xs tracking-wide text-hx-muted">
-              <span
-                className="h-1.5 w-1.5 shrink-0 rounded-full bg-hx-amber"
-                aria-hidden="true"
-              />
-              <span>Home AI · Cloud optional · Private alpha</span>
+      <section id="overview" className="border-b border-hx-border">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center">
+          <Reveal immediate>
+            <p className="font-mono text-xs uppercase tracking-[0.12em] text-hx-muted">
+              Local-first home AI
             </p>
-
-            <div className="mt-5">
-              <HeroField />
-            </div>
-
-            <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.3rem,5vw,3.75rem)] leading-[1.03] font-semibold tracking-[-0.03em] text-hx-ink">
-              <span className="block">
-                The <span className="text-hx-amber">local-first</span> AI
-              </span>
-              <span className="block">companion for your home.</span>
+            <h1 className="mt-4 max-w-xl font-display text-4xl leading-[1.08] font-semibold tracking-[-0.025em] text-hx-ink sm:text-5xl lg:text-[3.25rem]">
+              A local-first AI agent for your home.
             </h1>
-
-            <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-hx-muted sm:text-[17px]">
-              HelpeX is a personal AI agent for your home — built to understand
-              requests, use connected tools, and ask before sensitive actions.
-              Cloud providers are opt-in.
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-hx-muted sm:text-[17px]">
+              HelpeX helps with everyday requests, connects to local tools, and
+              asks before sensitive actions. Cloud providers stay opt-in.
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/product/#downloads"
-                className="group inline-flex h-12 items-center justify-center gap-2 rounded-[10px] bg-hx-amber px-5 text-sm font-medium text-hx-bg transition-colors duration-150 hover:bg-hx-amber-hover"
+                className="group inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-hx-amber px-5 text-sm font-medium text-hx-bg transition-colors duration-150 hover:bg-hx-amber-hover"
               >
                 <span>View alpha builds</span>
                 <ArrowRight
@@ -117,137 +64,118 @@ export function LandingPage() {
               </Link>
 
               <a
-                href="#how-it-helps"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-[10px] border border-hx-border bg-transparent px-5 text-sm font-medium text-hx-ink transition-colors duration-150 hover:border-hx-border-hover hover:bg-hx-surface"
+                href="#how-it-works"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-hx-border bg-transparent px-5 text-sm font-medium text-hx-ink transition-colors duration-150 hover:border-hx-border-hover hover:bg-hx-surface"
               >
                 <span>See how it works</span>
-                <ArrowDownRight
+                <ArrowDown
                   className="h-4 w-4 shrink-0 text-hx-muted"
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
               </a>
             </div>
-          </Reveal>
-        </div>
-      </section>
 
-      <section
-        aria-label="Runs beside your local stack"
-        className="border-y border-hx-border bg-hx-bg"
-      >
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="grid grid-cols-2 gap-px overflow-hidden bg-hx-border sm:grid-cols-3 lg:grid-cols-6">
-            <div className="flex min-h-[64px] items-center bg-hx-bg px-4 font-mono text-[11px] tracking-[0.12em] text-hx-muted uppercase">
-              Runs beside your stack
-            </div>
-            {INTEGRATIONS.map((name) => (
-              <div
-                key={name}
-                className="flex min-h-[64px] items-center justify-center bg-hx-bg px-3 text-center text-sm font-medium text-hx-ink"
-              >
-                {name}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="how-it-helps"
-        className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16 sm:px-8 sm:py-20"
-      >
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
-          <Reveal delay={1} className="lg:col-span-7">
-            <CompanionPreview />
+            <p className="mt-5 font-mono text-xs text-hx-muted">
+              Rust core · Native Slint UI · Source builds only
+            </p>
           </Reveal>
 
-          <div className="lg:col-span-5">
-            <Reveal delay={2}>
-              <p className="font-mono text-xs tracking-wider text-hx-muted uppercase">
-                Everyday use cases
+          <Reveal immediate className="min-w-0">
+            <aside
+              aria-label="HelpeX at a glance"
+              className="rounded-2xl border border-hx-border bg-hx-surface p-5 sm:p-6"
+            >
+              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-hx-muted">
+                At a glance
               </p>
-              <h2 className="mt-2 font-display text-[26px] leading-tight font-semibold tracking-tight text-hx-ink sm:text-[30px]">
-                What HelpeX is built to help with
-              </h2>
-            </Reveal>
-
-            <div className="mt-6 space-y-3.5">
-              {USE_CASES.map((item, idx) => {
-                const Icon = item.icon;
-                const delay = (idx + 2) as 2 | 3 | 4;
-                return (
-                  <Reveal key={item.title} delay={delay}>
-                    <article className="rounded-[12px] border border-hx-border bg-hx-surface p-5">
-                      <div className="flex items-start gap-3.5">
-                        <div className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-hx-border bg-hx-bg text-hx-amber">
-                          <Icon
-                            className="h-4 w-4"
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
-                        </div>
-                        <div>
-                          <h3 className="font-display text-[15px] font-semibold text-hx-ink">
-                            {item.title}
-                          </h3>
-                          <p className="mt-1.5 text-[13px] leading-relaxed text-hx-muted">
-                            {item.description}
-                          </p>
-                        </div>
-                      </div>
-                    </article>
-                  </Reveal>
-                );
-              })}
-            </div>
-          </div>
+              <dl className="mt-5 space-y-4">
+                <div>
+                  <dt className="font-display text-[15px] font-semibold text-hx-ink">
+                    Local-first core
+                  </dt>
+                  <dd className="mt-1 text-sm leading-relaxed text-hx-muted">
+                    Runs beside your existing hardware. Cloud providers are
+                    optional.
+                  </dd>
+                </div>
+                <div className="border-t border-hx-border pt-4">
+                  <dt className="font-display text-[15px] font-semibold text-hx-ink">
+                    Permission gate
+                  </dt>
+                  <dd className="mt-1 text-sm leading-relaxed text-hx-muted">
+                    State-changing and sensitive actions wait for your
+                    approval.
+                  </dd>
+                </div>
+                <div className="border-t border-hx-border pt-4">
+                  <dt className="font-display text-[15px] font-semibold text-hx-ink">
+                    Private alpha
+                  </dt>
+                  <dd className="mt-1 text-sm leading-relaxed text-hx-muted">
+                    Source builds for Desktop, Raspberry Pi, and Linux.
+                  </dd>
+                </div>
+              </dl>
+              <div className="mt-5 border-t border-hx-border pt-4">
+                <Link
+                  href="/security/"
+                  className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-hx-ink transition-colors duration-150 hover:text-hx-amber"
+                >
+                  See how permissions work
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+            </aside>
+          </Reveal>
         </div>
       </section>
 
-      <section
-        id="principles"
-        className="mx-auto max-w-6xl scroll-mt-20 border-t border-hx-border px-5 py-16 sm:px-8 sm:py-20"
-      >
-        <Reveal>
-          <p className="font-mono text-xs tracking-wider text-hx-muted uppercase">
-            01 / Core principles
-          </p>
-          <h2 className="mt-2 font-display text-[26px] leading-tight font-semibold tracking-tight text-hx-ink sm:text-[32px]">
-            Helpful by design. Permissioned by default.
-          </h2>
-        </Reveal>
+      <section aria-label="Supported integrations" className="border-b border-hx-border">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 sm:px-8">
+          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-hx-muted">
+            Works with
+          </span>
+          {INTEGRATIONS.map((name) => (
+            <span key={name} className="text-sm text-hx-muted">
+              {name}
+            </span>
+          ))}
+        </div>
+      </section>
 
-        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {PILLARS.map((pillar, idx) => {
-            const Icon = pillar.icon;
-            const delay = (idx + 1) as 1 | 2 | 3;
-            return (
-              <Reveal key={pillar.title} delay={delay} className="h-full">
-                <article className="flex h-full flex-col rounded-[12px] border border-hx-border bg-hx-surface p-6">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-hx-border bg-hx-bg text-hx-amber">
-                      <Icon
-                        className="h-4 w-4"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <span className="font-mono text-xs text-hx-muted">
-                      {pillar.label}
-                    </span>
-                  </div>
+      <section id="how-it-works" className="scroll-mt-20">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+          <Reveal>
+            <p className="font-mono text-xs uppercase tracking-wider text-hx-muted">
+              01 / How it works
+            </p>
+            <h2 className="mt-2 max-w-2xl font-display text-2xl font-semibold tracking-tight text-hx-ink sm:text-3xl">
+              Helpful actions, with a clear boundary.
+            </h2>
+          </Reveal>
 
-                  <h3 className="mt-5 font-display text-[17px] font-semibold text-hx-ink">
-                    {pillar.title}
+          <div className="mt-8 grid gap-8 md:grid-cols-3">
+            {STEPS.map((step, idx) => (
+              <Reveal key={step.number} delay={(idx + 1) as 1 | 2 | 3}>
+                <div className="border-t border-hx-border pt-4">
+                  <span className="font-mono text-xs text-hx-amber">
+                    {step.number}
+                  </span>
+                  <h3 className="mt-3 font-display text-base font-semibold text-hx-ink">
+                    {step.title}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-hx-muted">
-                    {pillar.description}
+                    {step.description}
                   </p>
-                </article>
+                </div>
               </Reveal>
-            );
-          })}
+            ))}
+          </div>
         </div>
       </section>
 
@@ -255,19 +183,18 @@ export function LandingPage() {
 
       <section
         id="security-gate"
-        className="mx-auto max-w-6xl scroll-mt-20 border-t border-hx-border px-5 py-16 sm:px-8 sm:py-20"
+        className="mx-auto max-w-6xl scroll-mt-20 border-t border-hx-border px-5 py-14 sm:px-8 sm:py-16"
       >
         <Reveal className="max-w-2xl">
-          <p className="font-mono text-xs tracking-wider text-hx-muted uppercase">
-            03 / Security gate
+          <p className="font-mono text-xs uppercase tracking-wider text-hx-muted">
+            03 / Permission gate
           </p>
-          <h2 className="mt-2 font-display text-[26px] leading-tight font-semibold tracking-tight text-hx-ink sm:text-[32px]">
-            Fail-closed permission matrix
+          <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-hx-ink sm:text-3xl">
+            A permission gate for every action.
           </h2>
           <p className="mt-2.5 text-[15px] leading-relaxed text-hx-muted">
-            Reasoning never grants authority. Every proposed action is evaluated
-            against an explicit tier before it can touch your devices — select a
-            tier below to see how Guard responds.
+            Select a tier to see what Guard allows, asks, or blocks before an
+            action touches your devices.
           </p>
         </Reveal>
 
@@ -276,46 +203,39 @@ export function LandingPage() {
         </Reveal>
       </section>
 
-      <section className="relative isolate overflow-hidden border-t border-hx-border bg-hx-surface">
-        <div className="hx-cta-glow" aria-hidden="true" />
-        <div className="relative mx-auto max-w-6xl px-5 py-20 text-center sm:px-8 sm:py-24">
-          <Reveal>
-            <p className="font-mono text-xs tracking-wider text-hx-muted uppercase">
+      <section className="border-t border-hx-border bg-hx-bg">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-14 sm:px-8 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-wider text-hx-muted">
               Private alpha
             </p>
-            <h2 className="mt-3 font-display text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-hx-ink">
-              Your home. Your rules.{" "}
-              <span className="text-hx-muted">Your choice of cloud.</span>
+            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-hx-ink sm:text-3xl">
+              Try the alpha from source.
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-hx-muted">
-              Alpha builds are source-only for now. See what exists today, or
-              tell us what your household needs next.
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-hx-muted">
+              View the release targets, or tell us what your household needs
+              next.
             </p>
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/product/#downloads"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-hx-amber px-5 text-sm font-medium text-hx-bg transition-colors duration-150 hover:bg-hx-amber-hover"
-              >
-                <span>View alpha builds</span>
-                <ArrowRight
-                  className="h-4 w-4 shrink-0"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-              </Link>
-              <Link
-                href="/developers/"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-hx-border px-5 text-sm font-medium text-hx-ink transition-colors duration-150 hover:border-hx-border-hover hover:bg-hx-bg"
-              >
-                <span>Developer docs</span>
-                <ArrowRight
-                  className="h-4 w-4 shrink-0"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-              </Link>
-            </div>
-          </Reveal>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/product/#downloads"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-hx-amber px-5 text-sm font-medium text-hx-bg transition-colors duration-150 hover:bg-hx-amber-hover"
+            >
+              <span>View alpha builds</span>
+              <ArrowRight
+                className="h-4 w-4 shrink-0"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </Link>
+            <Link
+              href="/developers/"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-hx-border px-5 text-sm font-medium text-hx-ink transition-colors duration-150 hover:border-hx-border-hover hover:bg-hx-surface"
+            >
+              <span>Developer docs</span>
+            </Link>
+          </div>
         </div>
       </section>
     </div>

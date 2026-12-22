@@ -113,7 +113,7 @@ export function PrivacySplit() {
         <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
           <Reveal>
             <p className="font-mono text-xs tracking-wider text-hx-muted uppercase">
-              02 / Local first
+              02 / Local-first
             </p>
           </Reveal>
           <Reveal delay={1}>

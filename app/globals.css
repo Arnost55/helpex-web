@@ -19,12 +19,6 @@
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 
-@property --hx-spin {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
 @layer base {
   html {
     color-scheme: dark;
@@ -114,55 +108,6 @@
     transform: scaleX(0);
   }
 
-  .hx-hero-bg {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse 55% 45% at 50% 0%, rgba(217, 119, 6, 0.16), transparent 70%),
-      linear-gradient(to right, rgba(42, 42, 39, 0.55) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(42, 42, 39, 0.55) 1px, transparent 1px);
-    background-size: auto, 64px 64px, 64px 64px;
-    -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 20%, #000 35%, transparent 100%);
-    mask-image: radial-gradient(ellipse 80% 75% at 50% 20%, #000 35%, transparent 100%);
-  }
-
-  .hx-cta-glow {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(ellipse 50% 60% at 50% 100%, rgba(217, 119, 6, 0.14), transparent 70%);
-  }
-
-  .hx-orbit::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: 12px;
-    padding: 1px;
-    background: conic-gradient(
-      from var(--hx-spin),
-      transparent 0deg,
-      rgba(217, 119, 6, 0.6) 45deg,
-      transparent 90deg,
-      transparent 180deg,
-      rgba(217, 119, 6, 0.35) 225deg,
-      transparent 270deg
-    );
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-    animation: hx-orbit 4s linear infinite;
-  }
-
-  @keyframes hx-orbit {
-    to {
-      --hx-spin: 360deg;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .hx-reveal {
       opacity: 1;
@@ -181,11 +126,6 @@
       transition: none;
       transform: scaleX(0) !important;
       opacity: 0 !important;
-    }
-
-    .hx-orbit::before {
-      animation: none;
-      opacity: 0.45;
     }
   }
 }
