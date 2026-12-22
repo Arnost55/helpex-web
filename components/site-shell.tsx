@@ -1,31 +1,92 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Icon, Mark } from "@/components/mark";
-
-const links = [["Product", "/product/"], ["Architecture", "/architecture/"], ["Security", "/security/"], ["Developers", "/developers/"], ["About", "/about/"]] as const;
+import { Footer as LandingFooter } from "@/components/landing/footer";
+import { Navbar } from "@/components/landing/navbar";
 
 export function Header() {
-  const [open, setOpen] = useState(false); const toggleRef = useRef<HTMLButtonElement>(null); const pathname = usePathname();
-  useEffect(() => { if (!open) return; const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") { setOpen(false); toggleRef.current?.focus(); } }; document.addEventListener("keydown", onKeyDown); return () => document.removeEventListener("keydown", onKeyDown); }, [open]);
-  return <header className="site-header"><div className="header-inner"><Link href="/" className="wordmark" aria-label="HelpeX home" onClick={() => setOpen(false)}><Mark /><span>HelpeX</span></Link><nav className="main-nav" aria-label="Main navigation">{links.map(([label, href]) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onClick={() => setOpen(false)}>{label}</Link>)}</nav><div className="header-actions"><span className="alpha-chip"><span /> Private alpha</span><Link className="button button-small button-primary" href="/contact/">Request access <Icon name="arrow" size={15} /></Link><button ref={toggleRef} className="menu-toggle" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name={open ? "close" : "menu"} /></button></div></div><nav className={`mobile-nav${open ? " mobile-nav-open" : ""}`} aria-label="Mobile navigation" aria-hidden={!open}>{links.map(([label, href]) => <Link tabIndex={open ? 0 : -1} key={href} href={href} onClick={() => setOpen(false)}>{label}<Icon name="chevron" size={15} /></Link>)}<Link className="mobile-cta" tabIndex={open ? 0 : -1} href="/contact/" onClick={() => setOpen(false)}>Request early access <Icon name="arrow" size={15} /></Link></nav></header>;
+  return <Navbar />;
 }
-export function Footer() { return <footer className="site-footer"><div className="footer-top"><div><Link href="/" className="wordmark"><Mark /><span>HelpeX</span></Link><p>Personal intelligence.<br />With permission at its core.</p></div><div className="footer-links"><div><span className="footer-label">Explore</span>{links.slice(0, 4).map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</div><div><span className="footer-label">HelpeX</span><Link href="/about/">About</Link><Link href="/contact/">Contact</Link><a href="mailto:spolupraca.arnost@helpex.dev">Email</a></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} HelpeX</span><span className="footer-status"><span /> Private alpha · Active development</span><span>Designed around human control.</span></div></footer>; }
-export function PageIntro({ eyebrow, title, description, index }: { eyebrow: string; title: ReactNode; description: string; index: string }) { return <section className="page-intro wrap"><div className="page-intro-index"><span>{index}</span><span className="rule" /></div><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="intro-copy">{description}</p></div></section>; }
-export function SectionHeading({ eyebrow, title, copy, aside }: { eyebrow?: string; title: ReactNode; copy?: string; aside?: ReactNode }) { return <div className="section-heading">{aside}<div>{eyebrow && <p className="eyebrow">{eyebrow}</p>}<h2>{title}</h2>{copy && <p className="section-copy">{copy}</p>}</div></div>; }
-export function SiteChrome({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
-  if (pathname === "/") {
-    return <>{children}</>;
-  }
+
+export function Footer() {
+  return <LandingFooter />;
+}
+
+export function PageIntro({
+  eyebrow,
+  title,
+  description,
+  index,
+}: {
+  eyebrow: string;
+  title: ReactNode;
+  description: string;
+  index: string;
+}) {
   return (
-    <>
-      <Header />
-      <main id="main">{children}</main>
-      <Footer />
-    </>
+    <section className="mx-auto max-w-6xl border-b border-[#2A2A27] px-5 pt-16 pb-12 sm:px-8 sm:pt-24 sm:pb-16">
+      <div className="mb-6 flex items-center gap-3">
+        <span className="font-mono text-[11px] tracking-[0.12em] text-[#9A9993]">
+          {index}
+        </span>
+        <span className="h-px w-10 bg-[#D97706]" aria-hidden="true" />
+      </div>
+      <div className="max-w-4xl">
+        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9A9993]">
+          {eyebrow}
+        </p>
+        <h1 className="mt-3 font-display text-4xl font-medium leading-[1.05] tracking-[-0.03em] text-[#F4F3EF] sm:text-5xl lg:text-[3.5rem]">
+          {title}
+        </h1>
+        <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#9A9993] sm:text-lg">
+          {description}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+export function SectionHeading({
+  eyebrow,
+  title,
+  copy,
+  aside,
+}: {
+  eyebrow?: string;
+  title: ReactNode;
+  copy?: string;
+  aside?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="max-w-2xl">
+        {eyebrow && (
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9A9993]">
+            {eyebrow}
+          </p>
+        )}
+        <h2 className="mt-2 font-display text-2xl font-medium leading-tight tracking-[-0.02em] text-[#F4F3EF] sm:text-3xl">
+          {title}
+        </h2>
+        {copy && (
+          <p className="mt-3 text-[15px] leading-relaxed text-[#9A9993]">
+            {copy}
+          </p>
+        )}
+      </div>
+      {aside && <div className="shrink-0">{aside}</div>}
+    </div>
+  );
+}
+
+export function SiteChrome({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col bg-[#111110] font-sans text-[#F4F3EF] selection:bg-[#D97706] selection:text-[#111110]">
+      <Navbar />
+      <main id="main" className="flex-1">
+        {children}
+      </main>
+      <LandingFooter />
+    </div>
   );
 }

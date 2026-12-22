@@ -9,7 +9,6 @@ import {
   Sparkles,
 } from "lucide-react";
 import { CompanionPreview } from "@/components/landing/companion-preview";
-import { Navbar } from "@/components/landing/navbar";
 import { PermissionMatrix } from "@/components/landing/permission-matrix";
 import { Reveal } from "@/components/landing/reveal";
 
@@ -60,13 +59,7 @@ const PILLARS = [
 
 export function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#111110] font-sans text-[#F4F3EF]">
-      <Navbar />
-
-      <main
-        id="main"
-        className="min-h-screen bg-[#111110] text-[#F4F3EF] selection:bg-[#D97706] selection:text-[#111110]"
-      >
+    <div className="bg-[#111110] text-[#F4F3EF]">
         {/* Section 2: Hero */}
         <section
           id="features"
@@ -96,7 +89,7 @@ export function LandingPage() {
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
-                href="/contact/"
+                href="/product/#downloads"
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#D97706] px-5 text-[14px] font-medium text-[#111110] transition-colors duration-150 hover:bg-[#EA8A1A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
               >
                 <Download
@@ -249,27 +242,6 @@ export function LandingPage() {
             <PermissionMatrix />
           </Reveal>
         </section>
-      </main>
-
-      {/* Section 6: Clean centered monochrome footer */}
-      <footer className="border-t border-[#2A2A27] bg-[#111110]">
-        <div className="mx-auto max-w-6xl px-5 py-12 text-center sm:px-8">
-          <p className="font-mono text-[12px] leading-relaxed text-[#9A9993]">
-            100% Open Source · Runs Local · Rust &amp; Slint ·{" "}
-            <a
-              href="https://github.com/helpex-dev/helpex"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#F4F3EF] underline decoration-[#44443F] underline-offset-4 transition-colors duration-150 hover:text-[#D97706] hover:decoration-[#D97706] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
-            >
-              github.com/helpex-dev/helpex
-            </a>
-          </p>
-          <p className="mt-2 text-[13px] text-[#9A9993]">
-            Your home data stays inside your four walls.
-          </p>
-        </div>
-      </footer>
     </div>
   );
 }

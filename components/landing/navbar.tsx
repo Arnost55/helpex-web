@@ -2,23 +2,28 @@
 
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 interface NavItem {
   label: string;
   href: string;
-  external?: boolean;
+  anchor?: boolean;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: "Features", href: "#features" },
-  { label: "How It Helps", href: "#how-it-helps" },
-  { label: "Security Gate", href: "#security-gate" },
-  { label: "Hardware", href: "#hardware" },
+  { label: "Features", href: "#features", anchor: true },
+  { label: "How It Helps", href: "#how-it-helps", anchor: true },
+  { label: "Security Gate", href: "#security-gate", anchor: true },
+  { label: "Hardware", href: "#hardware", anchor: true },
   { label: "Docs", href: "/developers/" },
 ];
 
 export function Navbar() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const isDocsActive =
+    pathname === "/developers/" || pathname === "/developers";
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -134,19 +139,30 @@ export function Navbar() {
 
         <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
           {NAV_ITEMS.map((item) => {
-            const linkClass =
-              "relative py-1 text-[13px] font-medium text-[#9A9993] transition-colors duration-150 hover:text-[#F4F3EF] after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#D97706] after:transition-transform after:duration-200 hover:after:scale-x-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D97706]";
+            const resolvedHref = item.anchor && !isHome ? `/${item.href}` : item.href;
+            const isActive = item.href === "/developers/" && isDocsActive;
+            const linkClass = [
+              "relative py-1 text-[13px] font-medium transition-colors duration-150 hover:text-[#F4F3EF] after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:bg-[#D97706] after:transition-transform after:duration-200 hover:after:scale-x-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D97706]",
+              isActive
+                ? "text-[#F4F3EF] after:scale-x-100"
+                : "text-[#9A9993] after:scale-x-0",
+            ].join(" ");
 
-            if (item.href.startsWith("/")) {
+            if (resolvedHref.startsWith("/")) {
               return (
-                <Link key={item.href} href={item.href} className={linkClass}>
+                <Link
+                  key={item.href}
+                  href={resolvedHref}
+                  aria-current={isActive ? "page" : undefined}
+                  className={linkClass}
+                >
                   {item.label}
                 </Link>
               );
             }
 
             return (
-              <a key={item.href} href={item.href} className={linkClass}>
+              <a key={item.href} href={resolvedHref} className={linkClass}>
                 {item.label}
               </a>
             );
@@ -163,7 +179,7 @@ export function Navbar() {
           </div>
 
           <Link
-            href="/contact/"
+            href="/product/#downloads"
             className="hidden h-9 items-center justify-center rounded-[10px] bg-[#D97706] px-3.5 text-[13px] font-medium text-[#111110] transition-colors duration-150 hover:bg-[#EA8A1A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] sm:inline-flex"
           >
             Download App
@@ -194,14 +210,19 @@ export function Navbar() {
         >
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
-              const linkClass =
-                "rounded-[8px] px-3 py-2.5 text-[14px] font-medium text-[#F4F3EF] transition-colors duration-150 hover:bg-[#181816] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]";
+              const resolvedHref = item.anchor && !isHome ? `/${item.href}` : item.href;
+              const isActive = item.href === "/developers/" && isDocsActive;
+              const linkClass = [
+                "rounded-[8px] px-3 py-2.5 text-[14px] font-medium transition-colors duration-150 hover:bg-[#181816] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]",
+                isActive ? "bg-[#181816] text-[#F4F3EF]" : "text-[#F4F3EF]",
+              ].join(" ");
 
-              if (item.href.startsWith("/")) {
+              if (resolvedHref.startsWith("/")) {
                 return (
                   <Link
                     key={item.href}
-                    href={item.href}
+                    href={resolvedHref}
+                    aria-current={isActive ? "page" : undefined}
                     onClick={() => setMenuOpen(false)}
                     className={linkClass}
                   >
@@ -213,7 +234,7 @@ export function Navbar() {
               return (
                 <a
                   key={item.href}
-                  href={item.href}
+                  href={resolvedHref}
                   onClick={() => setMenuOpen(false)}
                   className={linkClass}
                 >
@@ -232,7 +253,7 @@ export function Navbar() {
               <span>Local Core Ready</span>
             </div>
             <Link
-              href="/contact/"
+              href="/product/#downloads"
               onClick={() => setMenuOpen(false)}
               className="inline-flex h-9 items-center justify-center rounded-[10px] bg-[#D97706] px-3.5 text-[13px] font-medium text-[#111110] transition-colors duration-150 hover:bg-[#EA8A1A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
             >
