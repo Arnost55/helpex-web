@@ -16,3 +16,16 @@ export function Header() {
 export function Footer() { return <footer className="site-footer"><div className="footer-top"><div><Link href="/" className="wordmark"><Mark /><span>HelpeX</span></Link><p>Personal intelligence.<br />With permission at its core.</p></div><div className="footer-links"><div><span className="footer-label">Explore</span>{links.slice(0, 4).map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</div><div><span className="footer-label">HelpeX</span><Link href="/about/">About</Link><Link href="/contact/">Contact</Link><a href="mailto:spolupraca.arnost@helpex.dev">Email</a></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} HelpeX</span><span className="footer-status"><span /> Private alpha · Active development</span><span>Designed around human control.</span></div></footer>; }
 export function PageIntro({ eyebrow, title, description, index }: { eyebrow: string; title: ReactNode; description: string; index: string }) { return <section className="page-intro wrap"><div className="page-intro-index"><span>{index}</span><span className="rule" /></div><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="intro-copy">{description}</p></div></section>; }
 export function SectionHeading({ eyebrow, title, copy, aside }: { eyebrow?: string; title: ReactNode; copy?: string; aside?: ReactNode }) { return <div className="section-heading">{aside}<div>{eyebrow && <p className="eyebrow">{eyebrow}</p>}<h2>{title}</h2>{copy && <p className="section-copy">{copy}</p>}</div></div>; }
+export function SiteChrome({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  if (pathname === "/") {
+    return <>{children}</>;
+  }
+  return (
+    <>
+      <Header />
+      <main id="main">{children}</main>
+      <Footer />
+    </>
+  );
+}
