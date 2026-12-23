@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { SiteChrome } from "@/components/site-shell";
+import { assetPath, basePath } from "@/lib/asset-path";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -22,8 +23,15 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const siteOrigin =
+  process.env.SITE_URL ??
+  (basePath ? "https://arnost55.github.io" : "https://helpex.dev");
+const metadataBase = new URL(siteOrigin);
+const ogImage = new URL(assetPath("/og.png"), metadataBase).toString();
+const siteUrl = new URL(assetPath("/"), metadataBase).toString();
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://helpex.dev"),
+  metadataBase,
   title: {
     default: "HelpeX — A home AI agent that asks before it acts",
     template: "%s — HelpeX",
@@ -31,15 +39,35 @@ export const metadata: Metadata = {
   description:
     "HelpeX is a local-first home AI agent in private alpha. It answers from your own cameras and sensors, and asks before anything changes state.",
   applicationName: "HelpeX",
+  icons: {
+    icon: [
+      {
+        url: assetPath("/favicon.ico"),
+        sizes: "48x48",
+        type: "image/x-icon",
+      },
+      {
+        url: assetPath("/icon.svg"),
+        type: "image/svg+xml",
+      },
+    ],
+    apple: [
+      {
+        url: assetPath("/apple-icon.png"),
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
   openGraph: {
     title: "HelpeX — A home AI agent that asks before it acts",
     description:
       "A local-first home AI agent in private alpha. It answers from your own cameras and sensors, and asks before anything changes state.",
-    url: "https://helpex.dev",
+    url: siteUrl,
     siteName: "HelpeX",
     images: [
       {
-        url: "/og.png",
+        url: ogImage,
         width: 1200,
         height: 630,
         alt: "HelpeX — A home AI agent that asks before it acts",
@@ -52,7 +80,7 @@ export const metadata: Metadata = {
     title: "HelpeX — A home AI agent that asks before it acts",
     description:
       "A local-first home AI agent in private alpha. It answers from your own cameras and sensors, and asks before anything changes state.",
-    images: ["/og.png"],
+    images: [ogImage],
   },
   robots: { index: true, follow: true },
 };

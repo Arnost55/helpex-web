@@ -22,6 +22,7 @@ const required = [
   "contact/index.html",
   "robots.txt",
   "sitemap.xml",
+  "manifest.webmanifest",
   "_headers",
 ];
 const failures = [];
@@ -195,6 +196,36 @@ if (existsSync(headersPath)) {
 }
 const cspStats = [];
 
+const manifestPath = join(root, "manifest.webmanifest");
+if (existsSync(manifestPath)) {
+  try {
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    const manifestUrls = [];
+    if (manifest.start_url) manifestUrls.push({ label: "start_url", url: manifest.start_url });
+    if (manifest.scope) manifestUrls.push({ label: "scope", url: manifest.scope });
+    for (const icon of manifest.icons ?? []) {
+      manifestUrls.push({ label: `icon ${icon.src}`, url: icon.src });
+    }
+
+    for (const { label, url } of manifestUrls) {
+      if (typeof url !== "string" || !url.startsWith("/")) {
+        failures.push(`Manifest ${label} must be root-relative: ${String(url)}`);
+        continue;
+      }
+      if (basePath && url !== basePath && !url.startsWith(`${basePath}/`)) {
+        failures.push(`Manifest ${label} missing ${basePath} prefix: ${url}`);
+      }
+      const stripped = basePath && url.startsWith(`${basePath}/`) ? url.slice(basePath.length) : url;
+      const target = join(root, decodeURIComponent(stripped).replace(/^\/+/, ""));
+      if (!existsSync(target) && !existsSync(join(target, "index.html"))) {
+        failures.push(`Manifest ${label} target missing: ${url}`);
+      }
+    }
+  } catch (error) {
+    failures.push(`Invalid manifest.webmanifest: ${String(error)}`);
+  }
+}
+
 const links = new Set();
 for (const file of htmlFiles.sort()) {
   const relPosixPath = relative(root, file).replace(/\\/g, "/");
@@ -287,6 +318,9 @@ function resolves(path) {
   return existsSync(target) || existsSync(join(target, "index.html")) || existsSync(`${target}.html`);
 }
 for (const link of links) {
+  if (basePath && link !== basePath && !link.startsWith(`${basePath}/`)) {
+    failures.push(`Root-relative link missing ${basePath} prefix: ${link}`);
+  }
   if (!resolves(link)) failures.push(`Broken local export link: ${link}`);
 }
 

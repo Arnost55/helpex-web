@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "@/components/site-link";
 import { Menu, X } from "lucide-react";
+import { assetPath } from "@/lib/asset-path";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -54,7 +55,7 @@ export function Navbar() {
             className="inline-flex min-h-11 items-center rounded-lg py-1 transition-opacity duration-150 ease-out hover:opacity-90"
           >
             <Image
-              src="/brand/helpex-logo.svg"
+              src={assetPath("/brand/helpex-logo.svg")}
               alt="HelpeX"
               width={1616}
               height={340}

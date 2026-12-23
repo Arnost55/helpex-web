@@ -34,6 +34,7 @@ jobs:
         run: npm run build
         env:
           SITE_BASE_PATH: /${{ github.event.repository.name }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io
 
       - name: Verify static export
         run: npm run verify:export
