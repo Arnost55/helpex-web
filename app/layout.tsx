@@ -37,8 +37,22 @@ export const metadata: Metadata = {
       "A local-first home AI agent in private alpha. It answers from your own cameras and sensors, and asks before anything changes state.",
     url: "https://helpex.dev",
     siteName: "HelpeX",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "HelpeX" }],
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "HelpeX — A home AI agent that asks before it acts",
+      },
+    ],
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "HelpeX — A home AI agent that asks before it acts",
+    description:
+      "A local-first home AI agent in private alpha. It answers from your own cameras and sensors, and asks before anything changes state.",
+    images: ["/og.png"],
   },
   robots: { index: true, follow: true },
 };

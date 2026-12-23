@@ -48,7 +48,7 @@ export function CopyCodeBlock({
             </span>
           )}
           {(badge || language) && (
-            <span className="shrink-0 rounded-md border border-hx-border bg-hx-bg px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-hx-muted">
+            <span className="shrink-0 rounded-md border border-hx-border bg-hx-bg px-2 py-0.5 font-mono text-xs text-hx-muted">
               {badge ?? language}
             </span>
           )}
@@ -58,7 +58,7 @@ export function CopyCodeBlock({
           type="button"
           onClick={handleCopy}
           aria-label={copied ? "Code copied to clipboard" : "Copy code to clipboard"}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-hx-border bg-hx-bg px-2.5 font-mono text-[11px] text-hx-muted transition-colors duration-150 hover:border-hx-border-hover hover:text-hx-ink"
+          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md border border-hx-border bg-hx-bg px-2.5 font-mono text-xs text-hx-muted transition-colors duration-150 ease-out hover:border-hx-border-hover hover:text-hx-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hx-amber"
         >
           {copied ? (
             <>
@@ -83,7 +83,7 @@ export function CopyCodeBlock({
         tabIndex={0}
         className="overflow-x-auto p-4 sm:p-5"
       >
-        <pre className="font-mono text-xs leading-relaxed text-hx-ink sm:text-[13px]">
+        <pre className="font-mono text-xs leading-relaxed text-hx-ink sm:text-sm">
           <code>{code}</code>
         </pre>
       </div>

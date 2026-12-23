@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "@/components/site-link";
-import { ArrowRight, Plug, Shield, Sparkles } from "lucide-react";
-import { LifecycleDemo, WorkspaceDemo } from "@/components/concept-demo";
-import { Reveal } from "@/components/landing/reveal";
-import { PageIntro, SectionHeading } from "@/components/site-shell";
+import { ArrowRight } from "lucide-react";
+import { AsideCard, PageIntro } from "@/components/site-shell";
+import { DocLayout, DocSection } from "@/components/subpages/editorial";
+import type { DocNavItem } from "@/components/subpages/doc-nav";
 import { ReleaseTabs } from "@/components/subpages/release-tabs";
 
 export const metadata: Metadata = {
@@ -11,55 +11,73 @@ export const metadata: Metadata = {
   description: "HelpeX is a permissioned personal agent platform in private alpha.",
 };
 
+const NAV_ITEMS: readonly DocNavItem[] = [
+  { href: "#capabilities", label: "Capabilities" },
+  { href: "#action-flow", label: "Action flow" },
+  { href: "#downloads", label: "Alpha builds" },
+  { href: "#next-step", label: "Next step" },
+];
+
 const CAPABILITIES = [
   {
     id: "providers",
     title: "Provider choice",
-    status: "IN CODEBASE",
-    statusClass: "border-hx-green/40 text-hx-green",
+    status: "In codebase",
     dotClass: "bg-hx-green",
-    icon: Sparkles,
     copy: "Provider adapters include cloud options and a local Ollama path. Runtime routing and failover are not presented as universally verified.",
   },
   {
     id: "tools",
     title: "Connected tools",
-    status: "IN CODEBASE",
-    statusClass: "border-hx-green/40 text-hx-green",
+    status: "In codebase",
     dotClass: "bg-hx-green",
-    icon: Plug,
     copy: "MCP tool discovery and lifecycle code connect the agent to external capabilities. Availability depends on integration and configuration.",
   },
   {
     id: "permissions",
     title: "Permissioned action",
-    status: "ACTIVE DEVELOPMENT",
-    statusClass: "border-hx-amber/45 text-hx-amber",
+    status: "Active development",
     dotClass: "bg-hx-amber",
-    icon: Shield,
     copy: "Policy evaluation can allow, ask for approval, or deny. The full product interface and deployment are still being built.",
   },
 ] as const;
+
+const ACTION_STEPS = [
+  {
+    id: "intent",
+    title: "Intent",
+    copy: "You ask in conversation. The agent restates the goal and names the tool it intends to use.",
+  },
+  {
+    id: "proposal",
+    title: "Proposal",
+    copy: "Reasoning drafts a concrete request with its arguments. A proposal is only a suggestion; nothing has run yet.",
+  },
+  {
+    id: "guard-check",
+    title: "Guard check",
+    copy: "Guard evaluates the proposal against the permission tier for that tool, then allows it, asks you for approval, or denies it.",
+  },
+  {
+    id: "execution",
+    title: "Authorized execution",
+    copy: "Only after Guard allows it does the tool run, and the outcome is recorded so you can see what happened.",
+  },
+] as const;
+
+const FOCUS_RING =
+  "focus-visible:outline-2 focus-visible:outline-hx-amber focus-visible:outline-offset-2";
 
 export default function ProductPage() {
   return (
     <div className="bg-hx-bg font-sans text-hx-ink">
       <PageIntro
         index="01"
-        eyebrow="PRODUCT / PRIVATE ALPHA"
-        title={
-          <>
-            Coordinate tools.
-            <br />{" "}
-            <span>Ask before acting.</span>
-          </>
-        }
+        eyebrow="Product / Private alpha"
+        title="Coordinate tools. Ask before acting."
         description="HelpeX connects conversation, local integrations, and an explicit permission boundary — so an agent can help without holding unrestricted authority."
         aside={
-          <aside className="flex h-full flex-col rounded-2xl border border-hx-border bg-hx-surface p-5">
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-hx-muted">
-              Alpha snapshot
-            </p>
+          <AsideCard label="Alpha snapshot">
             <dl className="mt-4 flex flex-1 flex-col gap-3 text-sm">
               <div className="flex items-center justify-between gap-4 border-b border-hx-border pb-3">
                 <dt className="text-hx-muted">Stage</dt>
@@ -78,129 +96,116 @@ export default function ProductPage() {
                 <dd className="font-medium text-hx-ink">Separate Guard gate</dd>
               </div>
             </dl>
-            <p className="mt-4 border-t border-hx-border pt-3 font-mono text-[11px] text-hx-muted">
+            <p className="mt-4 border-t border-hx-border pt-3 text-xs text-hx-muted">
               Reasoning can propose. Guard decides.
             </p>
-          </aside>
+          </AsideCard>
         }
       />
 
-      <section className="border-t border-hx-border py-20 lg:py-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <SectionHeading
-            eyebrow="A WORKSPACE, IN PROGRESS"
-            title="See the approval flow in action."
-            copy="This concept shows a conversation, an activity trace, and a human approval point. It is illustrative: no live model or tool is connected."
-          />
-          <Reveal>
-            <WorkspaceDemo />
-          </Reveal>
-        </div>
-      </section>
+      <DocLayout items={NAV_ITEMS}>
+        <DocSection
+          id="capabilities"
+          label="Capabilities under development"
+          title="What the platform is being built to do"
+        >
+          <ul className="border-t border-hx-border">
+            {CAPABILITIES.map((item) => (
+              <li key={item.id} className="border-b border-hx-border py-6">
+                <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-6">
+                  <h3 className="font-display text-lg font-semibold tracking-[-0.01em] text-hx-ink">
+                    {item.title}
+                  </h3>
+                  <p className="flex items-center gap-2 text-xs text-hx-muted sm:justify-end">
+                    <span
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${item.dotClass}`}
+                      aria-hidden="true"
+                    />
+                    <span>{item.status}</span>
+                  </p>
+                </div>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-hx-muted">
+                  {item.copy}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs leading-relaxed text-hx-muted">
+            Status reflects what is present in the codebase today, not a
+            shipped product surface.
+          </p>
+        </DocSection>
 
-      <section className="border-t border-hx-border py-20 lg:py-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
-            <Reveal className="lg:col-span-5">
-              <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-hx-muted uppercase">
-                CAPABILITIES UNDER DEVELOPMENT
-              </p>
-              <h2 className="mt-4 font-display text-[36px] leading-[1.06] font-semibold tracking-[-0.025em] text-hx-ink sm:text-[44px]">
-                Personal.
-                <br />
-                Modular.
-                <br />
-                <span className="text-hx-amber">Permissioned.</span>
-              </h2>
-            </Reveal>
+        <DocSection
+          id="action-flow"
+          label="A proposed flow"
+          title="Ask. Check. Approve."
+          intro="How a request is meant to move through HelpeX once the platform is complete. This is a conceptual model, not a live trace."
+        >
+          <ol className="border-t border-hx-border">
+            {ACTION_STEPS.map((step, index) => (
+              <li
+                key={step.id}
+                className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 gap-y-1 border-b border-hx-border py-5 sm:grid-cols-[3rem_minmax(0,1fr)] sm:gap-x-6"
+              >
+                <span
+                  className="font-mono text-xs leading-6 text-hx-muted tabular-nums"
+                  aria-hidden="true"
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3 className="font-display text-lg leading-6 font-semibold tracking-[-0.01em] text-hx-ink">
+                  {step.title}
+                </h3>
+                <p className="col-start-2 max-w-2xl text-sm leading-relaxed text-hx-muted">
+                  {step.copy}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <p className="max-w-2xl text-xs leading-relaxed text-hx-muted">
+            Guard is HelpeX&apos;s permission gate. It is separate from the
+            reasoning loop: reasoning can propose, Guard decides whether the
+            proposal is allowed, needs your approval, or is denied.
+          </p>
+        </DocSection>
 
-            <div className="space-y-4 lg:col-span-7">
-              {CAPABILITIES.map((item, idx) => {
-                const IconComponent = item.icon;
-                const delay = (idx + 1) as 1 | 2 | 3;
-                return (
-                  <Reveal key={item.id} delay={delay}>
-                    <article className="flex flex-col gap-4 rounded-[12px] border border-hx-border bg-hx-surface p-6 sm:flex-row sm:items-start">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-hx-border bg-hx-bg text-hx-amber">
-                        <IconComponent
-                          className="h-[18px] w-[18px]"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-hx-ink">
-                            {item.title}
-                          </h3>
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-[6px] border bg-hx-bg px-2.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.06em] uppercase ${item.statusClass}`}
-                          >
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${item.dotClass}`}
-                              aria-hidden="true"
-                            />
-                            {item.status}
-                          </span>
-                        </div>
-                        <p className="mt-2.5 text-sm leading-relaxed text-hx-muted">
-                          {item.copy}
-                        </p>
-                      </div>
-                    </article>
-                  </Reveal>
-                );
-              })}
-            </div>
+        <DocSection
+          id="downloads"
+          label="Releases / Alpha builds"
+          title="Alpha builds, source first"
+          intro="Private alpha targets for Desktop, Raspberry Pi, and Linux. Source build required; no public installer or checksum is published yet."
+        >
+          <ReleaseTabs />
+        </DocSection>
+
+        <DocSection
+          id="next-step"
+          label="Next step"
+          title="Help shape what comes next"
+          intro="The alpha is built in the open and installed from source. Try it on your own hardware, or tell us which device or provider you want supported."
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/contact/"
+              className={`group inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-hx-amber px-5 text-sm font-medium text-hx-bg shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] transition-[background-color,scale] duration-150 ease-out hover:bg-hx-amber-hover active:scale-[0.97] ${FOCUS_RING}`}
+            >
+              <span>Contact HelpeX</span>
+              <ArrowRight
+                className="h-4 w-4 shrink-0 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+            </Link>
+            <Link
+              href="/developers/"
+              className={`inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-hx-border bg-transparent px-5 text-sm font-medium text-hx-ink transition-[color,background-color,border-color,scale] duration-150 ease-out hover:border-hx-border-hover hover:bg-hx-surface active:scale-[0.97] ${FOCUS_RING}`}
+            >
+              <span>Developer docs</span>
+            </Link>
           </div>
-        </div>
-      </section>
-
-      <section className="border-t border-hx-border py-20 lg:py-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <SectionHeading
-            eyebrow="A PROPOSED FLOW"
-            title="Understand. Decide. Act."
-            copy="Explore the lifecycle the HelpeX product is being built around."
-          />
-          <Reveal>
-            <LifecycleDemo />
-          </Reveal>
-        </div>
-      </section>
-
-      <section id="downloads" className="scroll-mt-24 border-t border-hx-border py-20 lg:py-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <SectionHeading
-            eyebrow="RELEASES / ALPHA BUILDS"
-            title="Alpha builds, source first."
-            copy="Private alpha targets for Desktop, Raspberry Pi, and Linux. Source build required — no public installer or checksum is published yet."
-          />
-          <Reveal>
-            <ReleaseTabs />
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="border-t border-hx-border bg-hx-surface py-16 lg:py-20">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 sm:px-8 md:flex-row md:items-center">
-          <div>
-            <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-hx-muted uppercase">
-              PRIVATE ALPHA
-            </p>
-            <h2 className="mt-2 font-display text-[30px] leading-tight font-semibold tracking-[-0.02em] text-hx-ink sm:text-[34px]">
-              Help shape what comes next.
-            </h2>
-          </div>
-          <Link
-            href="/contact/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-[8px] bg-hx-amber px-5 py-3 text-sm font-medium text-hx-bg transition-colors duration-200 hover:bg-hx-amber-hover"
-          >
-            Contact HelpeX
-            <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
+        </DocSection>
+      </DocLayout>
     </div>
   );
 }

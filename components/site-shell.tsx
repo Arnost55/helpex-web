@@ -4,6 +4,21 @@ import type { ReactNode } from "react";
 import { Footer as LandingFooter } from "@/components/landing/footer";
 import { Navbar } from "@/components/landing/navbar";
 
+export function AsideCard({
+  label,
+  children,
+}: {
+  label?: string;
+  children: ReactNode;
+}) {
+  return (
+    <aside className="flex h-full flex-col rounded-2xl border border-hx-border bg-hx-surface p-5 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.035)]">
+      {label && <p className="font-mono text-xs text-hx-muted">{label}</p>}
+      {children}
+    </aside>
+  );
+}
+
 export function PageIntro({
   eyebrow,
   title,
@@ -18,63 +33,32 @@ export function PageIntro({
   aside?: ReactNode;
 }) {
   return (
-    <section className="mx-auto max-w-6xl border-b border-hx-border px-5 pt-16 pb-12 sm:px-8 sm:pt-24 sm:pb-16">
-      <div
-        className={
-          aside
-            ? "grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]"
-            : "max-w-4xl"
-        }
-      >
-        <div>
-          <div className="mb-5 flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] text-hx-muted">
-            <span className="tracking-[0.12em]">{index}</span>
-            <span className="h-px w-10 bg-hx-amber" aria-hidden="true" />
-            <span>{eyebrow}</span>
+    <section className="border-b border-hx-border">
+      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+        <div
+          className={
+            aside
+              ? "grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end"
+              : "max-w-4xl"
+          }
+        >
+          <div>
+            <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-hx-muted">
+              <span>{index}</span>
+              <span className="h-px w-10 bg-hx-amber" aria-hidden="true" />
+              <span>{eyebrow}</span>
+            </div>
+            <h1 className="mt-4 max-w-3xl font-display text-4xl font-semibold leading-[1.06] tracking-[-0.02em] text-hx-ink sm:text-5xl lg:text-[52px]">
+              {title}
+            </h1>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-hx-muted sm:text-[17px]">
+              {description}
+            </p>
           </div>
-          <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-hx-ink sm:text-5xl lg:text-[3.5rem]">
-            {title}
-          </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-hx-muted sm:text-lg">
-            {description}
-          </p>
+          {aside && <div className="h-full">{aside}</div>}
         </div>
-        {aside && <div className="h-full">{aside}</div>}
       </div>
     </section>
-  );
-}
-
-export function SectionHeading({
-  eyebrow,
-  title,
-  copy,
-  aside,
-}: {
-  eyebrow?: string;
-  title: ReactNode;
-  copy?: string;
-  aside?: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="max-w-2xl">
-        {eyebrow && (
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-hx-muted">
-            {eyebrow}
-          </p>
-        )}
-        <h2 className="mt-2 font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-hx-ink sm:text-3xl">
-          {title}
-        </h2>
-        {copy && (
-          <p className="mt-3 text-[15px] leading-relaxed text-hx-muted">
-            {copy}
-          </p>
-        )}
-      </div>
-      {aside && <div className="shrink-0">{aside}</div>}
-    </div>
   );
 }
 

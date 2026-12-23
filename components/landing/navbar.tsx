@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "@/components/site-link";
 import { Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -49,47 +50,17 @@ export function Navbar() {
         <div className="flex min-w-0 items-center gap-3">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2.5 rounded-lg py-1 text-hx-ink transition-opacity duration-150 ease-out hover:opacity-90"
+            aria-label="HelpeX home"
+            className="inline-flex min-h-11 items-center rounded-lg py-1 transition-opacity duration-150 ease-out hover:opacity-90"
           >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-              className="shrink-0"
-            >
-              <path
-                d="M12 2.75 4.25 6.4v5.15c0 4.63 3.25 8.58 7.75 9.7 4.5-1.12 7.75-5.07 7.75-9.7V6.4L12 2.75Z"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M7.75 11.7 12 8.2l4.25 3.5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M9.5 11.5v4.25h5V11.5"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <circle
-                cx="12"
-                cy="13.5"
-                r="1.2"
-                fill="currentColor"
-                className="text-hx-amber"
-              />
-            </svg>
-            <span className="font-display text-[15px] font-semibold tracking-tight text-hx-ink">
-              HelpeX
-            </span>
+            <Image
+              src="/brand/helpex-logo.svg"
+              alt="HelpeX"
+              width={1616}
+              height={340}
+              unoptimized
+              className="h-7 w-auto shrink-0 sm:h-8"
+            />
           </Link>
           <span className="hidden rounded-[6px] border border-hx-border bg-hx-surface px-2 py-0.5 font-mono text-xs text-hx-muted sm:inline-flex">
             v0.4-alpha

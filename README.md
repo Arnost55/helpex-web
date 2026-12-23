@@ -29,4 +29,4 @@ The static export is written to `out/`. It can be served from Cloudflare Pages o
 4. Add `helpex.dev` as a custom domain only after the site owner approves production publication.
 5. Keep DNS changes separate from source deployment and check current records before changing them.
 
-The interactive lifecycle, workspace, and architecture views are concept demonstrations. No model, MCP server, approval backend, analytics, or tracking script is connected.
+The interactive architecture map and permission matrix are illustrative concept views. Product lifecycle and workspace mockups have been removed. No model, MCP server, approval backend, analytics, or tracking script is connected.
