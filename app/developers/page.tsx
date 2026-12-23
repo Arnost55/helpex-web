@@ -109,7 +109,7 @@ export default function DevelopersPage() {
         title={
           <>
             Built to
-            <br />
+            <br />{" "}
             <span>be extended.</span>
           </>
         }

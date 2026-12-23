@@ -25,19 +25,19 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://helpex.dev"),
   title: {
-    default: "HelpeX — Local-first, permissioned AI for your home",
+    default: "HelpeX — A home AI agent that asks before it acts",
     template: "%s — HelpeX",
   },
   description:
-    "HelpeX is a local-first personal AI agent platform in private alpha, built around explicit permission gates and optional local integrations.",
+    "HelpeX is a local-first home AI agent in private alpha. It answers from your own cameras and sensors, and asks before anything changes state.",
   applicationName: "HelpeX",
   openGraph: {
-    title: "HelpeX — Local-first, permissioned AI for your home",
+    title: "HelpeX — A home AI agent that asks before it acts",
     description:
-      "A local-first personal AI agent platform in private alpha, built around explicit permission gates and optional local integrations.",
+      "A local-first home AI agent in private alpha. It answers from your own cameras and sensors, and asks before anything changes state.",
     url: "https://helpex.dev",
     siteName: "HelpeX",
-    images: [{ url: "/og.svg", width: 1200, height: 630, alt: "HelpeX" }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "HelpeX" }],
     type: "website",
   },
   robots: { index: true, follow: true },

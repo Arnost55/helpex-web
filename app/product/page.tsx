@@ -50,7 +50,7 @@ export default function ProductPage() {
         title={
           <>
             Coordinate tools.
-            <br />
+            <br />{" "}
             <span>Ask before acting.</span>
           </>
         }

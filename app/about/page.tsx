@@ -56,7 +56,7 @@ export default function AboutPage() {
         title={
           <>
             Personal intelligence
-            <br />
+            <br />{" "}
             <span>should answer to you.</span>
           </>
         }

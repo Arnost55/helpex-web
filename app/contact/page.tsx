@@ -19,7 +19,7 @@ export default function ContactPage() {
         title={
           <>
             Start a
-            <br />
+            <br />{" "}
             <span>conversation.</span>
           </>
         }

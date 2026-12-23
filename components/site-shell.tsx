@@ -82,7 +82,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-hx-bg font-sans text-hx-ink selection:bg-hx-amber selection:text-hx-bg">
       <Navbar />
-      <main id="main" className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 scroll-mt-16 focus:outline-none">
         {children}
       </main>
       <LandingFooter />

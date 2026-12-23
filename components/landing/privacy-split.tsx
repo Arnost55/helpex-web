@@ -1,162 +1,71 @@
-import type { ReactNode } from "react";
-import { Cloud, Monitor } from "lucide-react";
-import { Reveal } from "@/components/landing/reveal";
+const LOCAL_FEATURES = [
+  "Local core, memory, and automation modules on your own hardware.",
+  "Frigate NVR, ONVIF cameras, and Jablotron JA-100 over your local network.",
+  "Ollama as an optional local model path.",
+] as const;
 
-const LOCAL_FEATURES: [string, string][] = [
-  [
-    "Local core.",
-    "Conversation, memory, and automation modules run beside your existing gear — a mini PC, Raspberry Pi, or home server.",
-  ],
-  [
-    "Direct integrations.",
-    "Frigate NVR, ONVIF cameras, and Jablotron JA-100 are reached over your local network.",
-  ],
-  [
-    "Local models.",
-    "Ollama is one supported provider path when you want inference on your own hardware.",
-  ],
-  [
-    "Guard gates.",
-    "Permission decisions and the approval lifecycle run before anything changes state.",
-  ],
-];
-
-const OPTIONAL_FEATURES: [string, string][] = [
-  [
-    "Cloud providers.",
-    "Provider adapters include cloud options; a request leaves your network only when you configure one.",
-  ],
-  [
-    "Connected tools.",
-    "MCP tool discovery and lifecycle connect external capabilities when you enable them.",
-  ],
-  [
-    "Approvals first.",
-    "Writing state, running routines, or touching alarms needs an explicit approval — sensitive tiers stay blocked by default.",
-  ],
-];
-
-function FeatureCard({
-  title,
-  badge,
-  features,
-  note,
-  icon,
-  local = false,
-}: {
-  title: string;
-  badge: string;
-  features: [string, string][];
-  note?: string;
-  icon: ReactNode;
-  local?: boolean;
-}) {
-  return (
-    <article className="flex h-full flex-col rounded-[16px] border border-hx-border bg-hx-surface p-6 sm:p-8">
-      <div className="flex flex-wrap items-center gap-3 border-b border-hx-border pb-5">
-        <span
-          className={[
-            "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-hx-border bg-hx-bg",
-            local ? "text-hx-amber" : "text-hx-muted",
-          ].join(" ")}
-        >
-          {icon}
-        </span>
-        <h3 className="font-display text-[21px] leading-tight font-semibold tracking-tight text-hx-ink sm:text-[24px]">
-          {title}
-        </h3>
-        <span
-          className={[
-            "ml-auto inline-flex items-center gap-1.5 rounded-[6px] border bg-hx-bg px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.06em] uppercase",
-            local
-              ? "border-hx-green/40 text-hx-green"
-              : "border-hx-border text-hx-muted",
-          ].join(" ")}
-        >
-          {badge}
-        </span>
-      </div>
-
-      <ul className="mt-5 flex flex-col gap-4">
-        {features.map(([lead, body]) => (
-          <li key={lead} className="flex items-start gap-3">
-            <span
-              className={[
-                "mt-[9px] h-[5px] w-[5px] shrink-0 rounded-full",
-                local ? "bg-hx-amber" : "bg-hx-muted",
-              ].join(" ")}
-              aria-hidden="true"
-            />
-            <p className="text-sm leading-relaxed text-hx-muted">
-              <strong className="font-medium text-hx-ink">{lead}</strong> {body}
-            </p>
-          </li>
-        ))}
-      </ul>
-
-      {note && (
-        <p className="mt-6 border-t border-hx-border pt-4 text-xs leading-relaxed text-hx-muted">
-          {note}
-        </p>
-      )}
-    </article>
-  );
-}
+const OPTIONAL_FEATURES = [
+  "Cloud providers send a request off your network only when you configure one.",
+  "MCP tools connect external capabilities only when you enable them.",
+  "Sensitive actions stay blocked until you explicitly approve them.",
+] as const;
 
 export function PrivacySplit() {
   return (
     <section
       id="local-first"
-      className="scroll-mt-20 border-t border-hx-border bg-hx-bg py-20 sm:py-24"
+      className="scroll-mt-20 border-b border-hx-border bg-hx-bg"
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-          <Reveal>
-            <p className="font-mono text-xs tracking-wider text-hx-muted uppercase">
-              02 / Local-first
-            </p>
-          </Reveal>
-          <Reveal delay={1}>
-            <h2 className="mt-2 font-display text-[32px] leading-tight font-semibold tracking-tight text-hx-ink sm:text-[40px]">
-              Local <span className="text-hx-muted">first.</span>
-            </h2>
-          </Reveal>
-          <Reveal delay={2}>
-            <p className="mt-4 text-[15px] leading-relaxed text-hx-muted sm:text-base">
-              Core runs beside your gear on your own network.{" "}
-              <strong className="font-medium text-hx-ink">
-                Cloud features are optional.
-              </strong>{" "}
-              A request only leaves your network when you configure a cloud provider — and the gate
-              still asks before anything changes state.
-            </p>
-          </Reveal>
+      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+        <div className="max-w-2xl">
+          <p className="font-mono text-xs text-hx-muted">Local-first</p>
+          <h2 className="mt-2 font-display text-2xl leading-tight font-semibold text-hx-ink sm:text-[32px]">
+            What stays on your network
+          </h2>
+          <p className="mt-3 text-[15px] leading-relaxed text-hx-muted">
+            Conversation, memory, and automations run beside your own hardware.
+            Cloud providers and connected tools stay off until you enable them.
+          </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Reveal className="h-full">
-            <FeatureCard
-              local
-              title="On your hardware"
-              badge="Runs local"
-              icon={<Monitor className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />}
-              features={LOCAL_FEATURES}
-            />
-          </Reveal>
-          <Reveal delay={1} className="h-full">
-            <FeatureCard
-              title="Only when you choose"
-              badge="Opt-in"
-              icon={<Cloud className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />}
-              features={OPTIONAL_FEATURES}
-              note="The website itself connects to nothing — every interactive view here is a local concept demo."
-            />
-          </Reveal>
+        <div className="mt-8 grid gap-8 md:grid-cols-2">
+          <div className="border-t border-hx-border pt-4">
+            <h3 className="font-display text-base font-medium text-hx-ink">
+              Runs locally
+            </h3>
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-hx-muted">
+              {LOCAL_FEATURES.map((item) => (
+                <li key={item} className="flex gap-3">
+                  <span
+                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-hx-border-hover"
+                    aria-hidden="true"
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="border-t border-hx-border pt-4">
+            <h3 className="font-display text-base font-medium text-hx-ink">
+              Only when you choose
+            </h3>
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-hx-muted">
+              {OPTIONAL_FEATURES.map((item) => (
+                <li key={item} className="flex gap-3">
+                  <span
+                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-hx-border-hover"
+                    aria-hidden="true"
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
-        <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-hx-muted">
-          Private alpha. Audit and redaction logic exist in the codebase; the site does not claim
-          tamper-proof logs or third-party certification.
+        <p className="mt-8 text-xs leading-relaxed text-hx-muted">
+          The website itself does not connect to your devices or call a model.
         </p>
       </div>
     </section>

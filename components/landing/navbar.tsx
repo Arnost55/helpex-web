@@ -22,54 +22,12 @@ function isActivePath(pathname: string, href: string) {
 
 export function Navbar() {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const progressRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
-
-  useEffect(() => {
-    let rafId = 0;
-
-    const updateScrollState = () => {
-      rafId = 0;
-      const scrollY = window.scrollY;
-      setScrolled(scrollY > 12);
-
-      const el = progressRef.current;
-      if (el) {
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          el.style.transform = "scaleX(0)";
-        } else {
-          const doc = document.documentElement;
-          const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-          const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
-          el.style.transform = `scaleX(${ratio})`;
-        }
-      }
-    };
-
-    const handleScroll = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(updateScrollState);
-      }
-    };
-
-    updateScrollState();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-      }
-    };
-  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -85,20 +43,13 @@ export function Navbar() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [menuOpen]);
 
-  const headerClasses = [
-    "sticky top-0 z-40 transition-colors duration-200",
-    scrolled
-      ? "border-b border-hx-border bg-hx-bg/90 backdrop-blur-md"
-      : "border-b border-transparent bg-hx-bg/60",
-  ].join(" ");
-
   return (
-    <header className={headerClasses}>
+    <header className="sticky top-0 z-40 border-b border-hx-border bg-hx-bg">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2.5 rounded-lg py-1 text-hx-ink transition-opacity duration-150 hover:opacity-90"
+            className="inline-flex min-h-11 items-center gap-2.5 rounded-lg py-1 text-hx-ink transition-opacity duration-150 ease-out hover:opacity-90"
           >
             <svg
               width="24"
@@ -128,13 +79,19 @@ export function Navbar() {
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
-              <circle cx="12" cy="13.5" r="1.2" fill="#D97706" />
+              <circle
+                cx="12"
+                cy="13.5"
+                r="1.2"
+                fill="currentColor"
+                className="text-hx-amber"
+              />
             </svg>
             <span className="font-display text-[15px] font-semibold tracking-tight text-hx-ink">
               HelpeX
             </span>
           </Link>
-          <span className="hidden rounded-full border border-hx-border bg-hx-surface px-2 py-0.5 font-mono text-[11px] tracking-wide text-hx-muted sm:inline-flex">
+          <span className="hidden rounded-[6px] border border-hx-border bg-hx-surface px-2 py-0.5 font-mono text-xs text-hx-muted sm:inline-flex">
             v0.4-alpha
           </span>
         </div>
@@ -148,7 +105,7 @@ export function Navbar() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={[
-                  "inline-flex h-11 items-center rounded-lg border px-3 text-sm font-medium transition-colors duration-150",
+                  "inline-flex h-11 items-center rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out",
                   active
                     ? "border-hx-border bg-hx-surface-hover text-hx-ink"
                     : "border-transparent text-hx-muted hover:bg-hx-surface hover:text-hx-ink",
@@ -163,9 +120,9 @@ export function Navbar() {
         <div className="flex items-center gap-2.5">
           <Link
             href="/product/#downloads"
-            className="hidden h-11 items-center justify-center rounded-[10px] bg-hx-amber px-4 text-sm font-medium text-hx-bg transition-colors duration-150 hover:bg-hx-amber-hover sm:inline-flex"
+            className="hidden h-11 items-center justify-center rounded-[10px] bg-hx-amber px-4 text-sm font-medium text-hx-bg shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] transition-[background-color,scale] duration-150 ease-out hover:bg-hx-amber-hover active:scale-[0.97] sm:inline-flex"
           >
-            View alpha builds
+            Alpha build guide
           </Link>
 
           <button
@@ -175,12 +132,12 @@ export function Navbar() {
             aria-expanded={menuOpen}
             aria-controls="mobile-landing-nav"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-hx-border bg-hx-surface text-hx-ink transition-colors duration-150 hover:border-hx-border-hover lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-hx-border bg-hx-surface text-hx-ink transition-colors duration-150 ease-out hover:border-hx-border-hover lg:hidden"
           >
             {menuOpen ? (
-              <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             ) : (
-              <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              <Menu className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             )}
           </button>
         </div>
@@ -189,7 +146,7 @@ export function Navbar() {
       <div
         id="mobile-landing-nav"
         className={[
-          "border-t border-hx-border bg-hx-bg px-5 py-4 lg:hidden",
+          "max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-hx-bg px-5 py-4 lg:hidden",
           menuOpen ? "block" : "hidden",
         ].join(" ")}
       >
@@ -203,7 +160,7 @@ export function Navbar() {
                 aria-current={active ? "page" : undefined}
                 onClick={() => setMenuOpen(false)}
                 className={[
-                  "flex min-h-11 items-center rounded-lg border px-3 text-sm font-medium transition-colors duration-150",
+                  "flex min-h-11 items-center rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out",
                   active
                     ? "border-hx-border bg-hx-surface-hover text-hx-ink"
                     : "border-transparent text-hx-ink hover:bg-hx-surface",
@@ -216,18 +173,12 @@ export function Navbar() {
           <Link
             href="/product/#downloads"
             onClick={() => setMenuOpen(false)}
-            className="mt-3 inline-flex min-h-11 items-center justify-center rounded-[10px] bg-hx-amber px-4 text-sm font-medium text-hx-bg transition-colors duration-150 hover:bg-hx-amber-hover"
+            className="mt-3 inline-flex min-h-11 items-center justify-center rounded-[10px] bg-hx-amber px-4 text-sm font-medium text-hx-bg shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] transition-[background-color,scale] duration-150 ease-out hover:bg-hx-amber-hover active:scale-[0.97]"
           >
-            View alpha builds
+            Alpha build guide
           </Link>
         </nav>
       </div>
-
-      <div
-        ref={progressRef}
-        aria-hidden="true"
-        className="hx-scroll-progress pointer-events-none h-px w-full origin-left bg-hx-amber/80"
-      />
     </header>
   );
 }

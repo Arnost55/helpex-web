@@ -110,7 +110,7 @@ export default function ArchitecturePage() {
         title={
           <>
             Built around
-            <br />
+            <br />{" "}
             <span>clear boundaries.</span>
           </>
         }

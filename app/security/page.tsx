@@ -46,7 +46,7 @@ export default function SecurityPage() {
         title={
           <>
             Power requires
-            <br />
+            <br />{" "}
             <span>boundaries.</span>
           </>
         }
