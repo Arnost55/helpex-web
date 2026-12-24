@@ -6,79 +6,78 @@ type TierId = "READ" | "WRITE" | "EXECUTE" | "SENSITIVE";
 
 interface PermissionTier {
   id: TierId;
+  policyLabel: string;
+  ruleHeadline: string;
   description: string;
-  policy: string;
-  rule: string;
-  dotClass: string;
-  activeCardClass: string;
-  badgeTextClass: string;
+  underlineClass: string;
+  accentTextClass: string;
   source: string;
   exampleRequest: string;
   decision: string;
-  auditLine: string;
+  auditPrefix: string;
+  auditResult: string;
 }
 
 const TIERS: PermissionTier[] = [
   {
     id: "READ",
-    description: "Answers questions about sensors, cameras, and status.",
-    policy: "Allowed",
-    rule: "Allowed automatically",
-    dotClass: "bg-hx-green",
-    activeCardClass:
-      "border-hx-border-hover bg-hx-surface-hover shadow-[inset_2px_0_0_var(--color-hx-green)]",
-    badgeTextClass: "text-hx-green",
-    source: "Frigate NVR",
+    policyLabel: "Allowed",
+    ruleHeadline: "Allowed automatically",
+    description:
+      "Answers questions about sensors, cameras, and status without changing device state.",
+    underlineClass: "bg-hx-green-dark",
+    accentTextClass: "text-hx-green-dark",
+    source: "Surveillance system",
     exampleRequest: "“Was anyone near the driveway after 10 PM?”",
     decision: "Answered locally from event history. No state changed.",
-    auditLine:
-      "[14:08:11] gate=guard tier=READ op=frigate.events.list result=ALLOW_PASSIVE",
+    auditPrefix: "[14:08:11] gate=guard tier=READ op=surveillance.events.list ",
+    auditResult: "result=ALLOW_PASSIVE",
   },
   {
     id: "WRITE",
-    description: "Controls lights, HVAC, and music with quick confirmation.",
-    policy: "Asks once",
-    rule: "Single-use approval",
-    dotClass: "bg-hx-amber",
-    activeCardClass:
-      "border-hx-border-hover bg-hx-surface-hover shadow-[inset_2px_0_0_var(--color-hx-amber)]",
-    badgeTextClass: "text-hx-amber",
+    policyLabel: "Asks once",
+    ruleHeadline: "Single-use approval",
+    description:
+      "Controls lights, HVAC, and everyday settings with one explicit confirmation.",
+    underlineClass: "bg-hx-amber-dark",
+    accentTextClass: "text-hx-amber-dark",
     source: "Living Room HVAC",
-    exampleRequest: "“Lower living room heating while the south window is open.”",
+    exampleRequest:
+      "“Lower living room heating while the south window is open.”",
     decision: "Prompts for one confirmation before changing state.",
-    auditLine:
-      "[14:09:27] gate=guard tier=WRITE op=hvac.set_target result=ALLOW_ONCE",
+    auditPrefix: "[14:09:27] gate=guard tier=WRITE op=hvac.set_target ",
+    auditResult: "result=ALLOW_ONCE",
   },
   {
     id: "EXECUTE",
-    description: "Runs household routines, updates, and custom automations.",
-    policy: "Asks every time",
-    rule: "Fresh approval every run",
-    dotClass: "bg-hx-amber",
-    activeCardClass:
-      "border-hx-border-hover bg-hx-surface-hover shadow-[inset_2px_0_0_var(--color-hx-amber)]",
-    badgeTextClass: "text-hx-amber",
-    source: "Backup Routine",
-    exampleRequest: "“Run tonight’s local backup snapshot and prune old archives.”",
-    decision: "Requires fresh human approval every run and never caches it.",
-    auditLine:
-      "[14:10:42] gate=guard tier=EXECUTE op=infra.backup.run result=PROMPT_REQUIRED",
+    policyLabel: "Asks every time",
+    ruleHeadline: "Fresh approval every run",
+    description:
+      "Runs household routines, updates, and custom automations without caching consent.",
+    underlineClass: "bg-hx-amber-dark",
+    accentTextClass: "text-hx-amber-dark",
+    source: "Local Backup Routine",
+    exampleRequest:
+      "“Run tonight’s local backup snapshot and prune old archives.”",
+    decision:
+      "Requires fresh human approval every run and never caches the permission.",
+    auditPrefix: "[14:10:42] gate=guard tier=EXECUTE op=infra.backup.run ",
+    auditResult: "result=PROMPT_REQUIRED",
   },
   {
     id: "SENSITIVE",
-    description: "Unlocks doors, disarms alarms, opens gates.",
-    policy: "Blocked",
-    rule: "Blocked by default",
-    dotClass: "bg-hx-rust-bright",
-    activeCardClass:
-      "border-hx-border-hover bg-hx-surface-hover shadow-[inset_2px_0_0_var(--color-hx-rust-bright)]",
-    badgeTextClass: "text-hx-rust-bright",
-    source: "Jablotron JA-100",
+    policyLabel: "Blocked",
+    ruleHeadline: "Blocked by default",
+    description:
+      "Unlocks doors, disarms alarms, and opens gates. Refused from chat by policy.",
+    underlineClass: "bg-hx-rust-bright",
+    accentTextClass: "text-hx-rust-bright",
+    source: "Alarm panel",
     exampleRequest: "“Disarm the downstairs alarm and unlock the side gate.”",
     decision:
       "Blocked before execution. Approve on the alarm panel, not in chat.",
-    auditLine:
-      "[14:12:04] gate=guard tier=SENSITIVE op=jablotron.disarm result=BLOCKED_AWAITING_MANUAL_APPROVAL",
+    auditPrefix: "[14:12:04] gate=guard tier=SENSITIVE op=alarm.disarm ",
+    auditResult: "result=BLOCKED_AWAITING_MANUAL_APPROVAL",
   },
 ];
 
@@ -87,11 +86,12 @@ export function PermissionMatrix() {
   const active = TIERS.find((tier) => tier.id === selectedTier) ?? TIERS[0];
 
   return (
-    <div className="space-y-4">
+    <div>
+      {/* Horizontal underline tab bar */}
       <div
         role="group"
         aria-label="Permission tiers"
-        className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+        className="flex flex-wrap gap-x-8 gap-y-2 border-b border-white/10"
       >
         {TIERS.map((tier) => {
           const isActive = tier.id === selectedTier;
@@ -102,82 +102,92 @@ export function PermissionMatrix() {
               aria-pressed={isActive}
               onClick={() => setSelectedTier(tier.id)}
               className={[
-                "flex h-full min-h-[144px] flex-col justify-between rounded-[12px] border p-4 text-left transition-[border-color,background-color,scale] duration-150 ease-out active:scale-[0.985] sm:min-h-[148px] sm:p-5",
-                isActive
-                  ? tier.activeCardClass
-                  : "border-hx-border-hover bg-hx-surface hover:border-hx-border-strong hover:bg-hx-surface-hover",
+                "relative flex min-h-12 items-baseline gap-2.5 pb-4 pt-1 text-left transition-[color,border-color] duration-250 ease-[cubic-bezier(0.4,0,0.2,1)]",
+                isActive ? "text-white" : "text-[#9f9e96] hover:text-[#e2e1dc]",
               ].join(" ")}
             >
-              <span className="block">
-                <span className="flex items-center gap-2 font-mono text-xs font-medium text-hx-ink">
-                  <span
-                    className={`h-2 w-2 shrink-0 rounded-full ${tier.dotClass}`}
-                    aria-hidden="true"
-                  />
-                  {tier.id}
-                </span>
-
-                <span className="mt-2 block text-xs leading-relaxed text-hx-muted sm:mt-3 sm:text-sm">
-                  {tier.description}
-                </span>
+              <span className="font-mono text-xs font-medium tracking-wider">
+                {tier.id}
+              </span>
+              <span
+                className={[
+                  "text-xs",
+                  isActive ? tier.accentTextClass : "text-[#8e8d85]",
+                ].join(" ")}
+              >
+                {tier.policyLabel}
               </span>
 
-              <span className="mt-4 block font-mono text-xs font-medium text-hx-ink sm:mt-5">
-                {tier.policy}
-              </span>
+              {isActive && (
+                <span
+                  aria-hidden="true"
+                  className={`hx-enter-soft absolute inset-x-0 bottom-[-1px] h-[2px] ${tier.underlineClass}`}
+                />
+              )}
             </button>
           );
         })}
       </div>
 
+      {/* Open 2-column asymmetric split */}
       <div
+        key={active.id}
         aria-live="polite"
         aria-atomic="false"
-        className="rounded-[12px] border border-hx-border bg-hx-surface-deep p-5 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.035)]"
+        className="hx-enter-soft grid gap-10 pt-10 sm:pt-12 lg:grid-cols-[1fr_1.15fr] lg:items-start lg:gap-16"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hx-border pb-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-[6px] border border-hx-border bg-hx-bg px-2.5 py-0.5 font-mono text-xs font-medium ${active.badgeTextClass}`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${active.dotClass}`}
-                aria-hidden="true"
-              />
-              {active.id}
-            </span>
-            <span className="font-mono text-xs text-hx-muted">
-              {active.rule}
-            </span>
-          </div>
-
-          <span className="font-mono text-xs text-hx-muted">
-            Target: <span className="text-hx-ink">{active.source}</span>
-          </span>
-        </div>
-
-        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* Left: policy headline, description, target */}
+        <div className="flex flex-col justify-between gap-8">
           <div>
-            <p className="font-mono text-xs text-hx-muted">Example trigger</p>
-            <p className="mt-1 text-sm text-hx-ink">{active.exampleRequest}</p>
-          </div>
-
-          <div>
-            <p className="font-mono text-xs text-hx-muted">Decision</p>
-            <p className="mt-1 text-sm leading-relaxed text-hx-muted">
-              {active.decision}
+            <p className={`font-mono text-xs font-medium ${active.accentTextClass}`}>
+              {active.id} tier
+            </p>
+            <h3 className="mt-3 font-display text-3xl leading-[1.1] font-medium tracking-[-0.025em] text-white sm:text-[36px]">
+              {active.ruleHeadline}
+            </h3>
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[#b4b3ac]">
+              {active.description}
             </p>
           </div>
+
+          <div className="flex items-center gap-3 border-t border-white/10 pt-5 text-sm">
+            <span className="text-[#9f9e96]">Target:</span>
+            <span className="font-medium text-[#f7f6f2]">{active.source}</span>
+          </div>
         </div>
 
-        <div
-          role="group"
-          aria-label="Example audit log line"
-          className="mt-4 overflow-hidden rounded-[10px] border border-hx-border bg-hx-bg px-3.5 py-3"
-        >
-          <code className="block whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-hx-muted tabular-nums">
-            {active.auditLine}
-          </code>
+        {/* Right: elevated dark surface */}
+        <div className="rounded-2xl bg-white/[0.04] p-6 sm:p-8">
+          <div className="space-y-6">
+            <div>
+              <p className="text-xs font-medium text-[#9f9e96]">
+                Example trigger
+              </p>
+              <p className="mt-2 text-lg leading-snug text-white">
+                {active.exampleRequest}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs font-medium text-[#9f9e96]">Decision</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-[#c6c5be]">
+                {active.decision}
+              </p>
+            </div>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Example audit log line"
+            className="mt-7 rounded-xl bg-black/40 px-4 py-3.5"
+          >
+            <code className="block whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-[#a8a79f] tabular-nums">
+              {active.auditPrefix}
+              <span className={active.accentTextClass}>
+                {active.auditResult}
+              </span>
+            </code>
+          </div>
         </div>
       </div>
     </div>

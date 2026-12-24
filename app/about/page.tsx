@@ -14,7 +14,7 @@ import type { DocNavItem } from "@/components/subpages/doc-nav";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "HelpeX is an independent personal AI agent platform in private alpha.",
+    "HelpeX is an early-stage startup building a personal AI agent platform in private alpha. Not all code is public.",
 };
 
 const NAV_ITEMS: readonly DocNavItem[] = [
@@ -61,14 +61,15 @@ export default function AboutPage() {
         index="05"
         eyebrow="About / HelpeX"
         title="Personal intelligence should answer to you."
-        description="HelpeX is an independent effort to build a more capable personal AI agent — one that can work with your tools without putting human control aside."
+        description="HelpeX is an early-stage startup building a more capable personal AI agent — one that can work with your tools without putting human control aside."
         aside={
           <AsideCard label="Status">
             <p className="mt-3 font-display text-lg leading-snug font-medium text-hx-ink">
-              Private alpha · Active development
+              Early-stage startup · Private alpha
             </p>
             <p className="mt-2 text-sm leading-relaxed text-hx-muted">
-              Source-available under the HelpeX Community License.
+              Some components are source-available under the HelpeX Community
+              License. Not all code is public.
             </p>
           </AsideCard>
         }
@@ -80,12 +81,12 @@ export default function AboutPage() {
           label="Why HelpeX exists"
           title="Intelligence should be useful. Authority should be earned."
         >
-          <p className="text-[15px] leading-relaxed text-hx-muted">
+          <p className="text-[15px] leading-relaxed text-hx-ink-secondary">
             Chat is only one way to work with AI. A personal agent can help
             coordinate context, providers and tools. But greater capability
             makes boundaries more important, not less.
           </p>
-          <p className="text-[15px] leading-relaxed text-hx-muted">
+          <p className="text-[15px] leading-relaxed text-hx-ink-secondary">
             HelpeX is being built around that tension: make a system that can
             assist and act, while giving people a meaningful role in deciding
             what happens next.
@@ -93,11 +94,11 @@ export default function AboutPage() {
           <p>
             <Link
               href="/security/"
-              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-hx-ink underline-offset-4 transition-colors duration-150 ease-out hover:underline"
+              className="group inline-flex min-h-11 items-center gap-2 text-sm font-medium text-hx-ink underline-offset-4 transition-colors duration-150 ease-out hover:underline"
             >
               Explore the security approach
               <ArrowRight
-                className="h-4 w-4 shrink-0"
+                className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
@@ -110,29 +111,33 @@ export default function AboutPage() {
           label="Design principles"
           title="Built around people, not prompts"
         >
-          <ul className="border-t border-hx-border">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {PRINCIPLES.map((principle) => {
               const PrincipleIcon = principle.icon;
               return (
                 <li
                   key={principle.number}
-                  className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 gap-y-1 border-b border-hx-border py-6 sm:grid-cols-[3rem_minmax(0,1fr)] sm:gap-x-6"
+                  className="hx-panel hx-hover-lift rounded-2xl p-5 sm:p-6"
                 >
-                  <span
-                    className="font-mono text-xs leading-6 text-hx-muted tabular-nums"
-                    aria-hidden="true"
-                  >
-                    {principle.number}
-                  </span>
-                  <h3 className="flex items-center gap-2.5 font-display text-lg leading-6 font-semibold tracking-[-0.01em] text-hx-ink">
-                    <PrincipleIcon
-                      className="h-4 w-4 shrink-0 text-hx-muted"
-                      strokeWidth={1.5}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-hx-border bg-hx-surface-subtle text-hx-amber">
+                      <PrincipleIcon
+                        className="h-4 w-4"
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <span
+                      className="font-mono text-xs tabular-nums text-hx-muted"
                       aria-hidden="true"
-                    />
+                    >
+                      {principle.number}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-display text-lg font-medium tracking-[-0.015em] text-hx-ink">
                     {principle.title}
                   </h3>
-                  <p className="col-start-2 max-w-2xl text-[15px] leading-relaxed text-hx-muted">
+                  <p className="mt-2 text-sm leading-relaxed text-hx-ink-secondary">
                     {principle.description}
                   </p>
                 </li>
@@ -146,30 +151,33 @@ export default function AboutPage() {
           label="Where we are"
           title="Private alpha. Actively building."
         >
-          <p className="inline-flex items-center gap-2 font-mono text-xs text-hx-muted">
-            <span
-              className="h-1.5 w-1.5 rounded-full bg-hx-green"
-              aria-hidden="true"
-            />
-            Active development
-          </p>
-          <p className="text-[15px] leading-relaxed text-hx-muted">
-            HelpeX is not a finished public product. We’re building the
-            foundations, validating boundaries and learning from thoughtful
-            early conversations.
-          </p>
-          <div className="border-t border-hx-border pt-6">
-            <Link
-              href="/contact/"
-              className="group inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-hx-amber px-5 text-sm font-medium text-hx-bg shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] transition-[background-color,scale] duration-150 ease-out hover:bg-hx-amber-hover active:scale-[0.97]"
-            >
-              <span>Contact HelpeX</span>
-              <ArrowRight
-                className="h-4 w-4 shrink-0 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
-                strokeWidth={1.5}
+          <div className="rounded-3xl border border-white/[0.08] bg-[#141416] p-8 text-[#f4f3ef] sm:p-12">
+            <p className="inline-flex items-center gap-2 font-mono text-xs text-white/65">
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-[#4cc38a]"
                 aria-hidden="true"
               />
-            </Link>
+              Active development
+            </p>
+            <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/75">
+              HelpeX is an early-stage startup, not a finished public product.
+              Some parts are source-available, and not all code is public as we
+              build the foundations, validate boundaries, and learn from early
+              conversations.
+            </p>
+            <div className="mt-6">
+              <Link
+                href="/contact/"
+                className="hx-btn-light group inline-flex h-11 items-center justify-center gap-2 px-5 text-sm font-medium active:scale-[0.98]"
+              >
+                <span>Contact HelpeX</span>
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
           </div>
         </DocSection>
       </DocLayout>

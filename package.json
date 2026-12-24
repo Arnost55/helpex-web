@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0",
-    "build": "node scripts/build.mjs && node scripts/apply-csp-hashes.mjs",
+    "build": "next build",
     "typecheck": "tsc --noEmit",
     "verify:export": "node scripts/verify-export.mjs",
     "start": "next start --hostname 0.0.0.0"
