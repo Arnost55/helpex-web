@@ -1,5 +1,7 @@
 # Deployment handoff — helpex.dev and GitHub Pages
 
+> **Status update 2026-12-24:** the site now includes server API routes (`/api/contact`, `/api/waitlist`, `/api/admin/*`) backed by SQLite via `node:sqlite`. These require a Node.js deployment with a persistent disk (`npm run build && npm start`) and cannot run on a pure static export or GitHub Pages. Set `RESEND_API_KEY` for contact delivery, `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` (both required, with a long random session secret) for the `/admin` panel, and `WAITLIST_DB_PATH` to a persistent writable path.
+
 > **Status update 2026-12-06 (ARN-48):** the GitHub Pages workflow
 > described below (`.github/workflows/deploy-pages.yml`) is present in
 > the repository and builds `out/` on pushes to `main`. Whether the

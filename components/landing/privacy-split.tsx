@@ -1,71 +1,142 @@
-const LOCAL_FEATURES = [
-  "Local core, memory, and automation modules on your own hardware.",
-  "Frigate NVR, ONVIF cameras, and Jablotron JA-100 over your local network.",
-  "Ollama as an optional local model path.",
+import {
+  Camera,
+  Cloud,
+  Cpu,
+  HardDrive,
+  Lock,
+  Plug,
+  Server,
+} from "lucide-react";
+import { ScrollReveal } from "@/components/scroll-reveal";
+
+const LOCAL_ITEMS = [
+  {
+    icon: Server,
+    title: "Core, memory, and automations",
+    description: "Run on your own desktop, ARM board, or Linux host.",
+  },
+  {
+    icon: Camera,
+    title: "Cameras and alarm boundary",
+    description:
+      "Surveillance systems, IP cameras, and alarm panels stay on your LAN.",
+  },
+  {
+    icon: Cpu,
+    title: "Optional local model",
+    description:
+      "Local model providers are a supported path for on-device inference.",
+  },
+  {
+    icon: HardDrive,
+    title: "Local audit and event history",
+    description: "Stored on your own host rather than a vendor dashboard.",
+  },
 ] as const;
 
-const OPTIONAL_FEATURES = [
-  "Cloud providers send a request off your network only when you configure one.",
-  "MCP tools connect external capabilities only when you enable them.",
-  "Sensitive actions stay blocked until you explicitly approve them.",
+const OPTIONAL_ITEMS = [
+  {
+    icon: Cloud,
+    title: "Cloud model providers",
+    description:
+      "Requests leave your network only if you explicitly configure a cloud provider.",
+  },
+  {
+    icon: Plug,
+    title: "Tool connectors",
+    description:
+      "External capabilities stay disconnected until you enable them.",
+  },
+  {
+    icon: Lock,
+    title: "Sensitive operations",
+    description:
+      "High-impact actions remain blocked until you explicitly approve them.",
+  },
 ] as const;
 
 export function PrivacySplit() {
   return (
     <section
       id="local-first"
-      className="scroll-mt-20 border-b border-hx-border bg-hx-bg"
+      className="scroll-mt-20 bg-hx-bg py-24 sm:py-32"
     >
-      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
-        <div className="max-w-2xl">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <ScrollReveal className="max-w-2xl">
           <p className="font-mono text-xs text-hx-muted">Local-first</p>
-          <h2 className="mt-2 font-display text-2xl leading-tight font-semibold text-hx-ink sm:text-[32px]">
+          <h2 className="mt-3 font-display text-3xl leading-[1.1] font-medium tracking-[-0.03em] text-hx-ink sm:text-[40px]">
             What stays on your network
           </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-hx-muted">
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-hx-ink-secondary">
             Conversation, memory, and automations run beside your own hardware.
             Cloud providers and connected tools stay off until you enable them.
           </p>
-        </div>
+        </ScrollReveal>
 
-        <div className="mt-8 grid gap-8 md:grid-cols-2">
-          <div className="border-t border-hx-border pt-4">
-            <h3 className="font-display text-base font-medium text-hx-ink">
-              Runs locally
+        <div className="mt-14 grid gap-12 lg:grid-cols-2 lg:gap-20 lg:divide-x lg:divide-hx-border">
+          {/* Left column: Runs on your hardware */}
+          <ScrollReveal delay={1}>
+            <h3 className="font-display text-xl font-medium tracking-[-0.015em] text-hx-ink">
+              Runs on your hardware
             </h3>
-            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-hx-muted">
-              {LOCAL_FEATURES.map((item) => (
-                <li key={item} className="flex gap-3">
-                  <span
-                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-hx-border-hover"
+
+            <ul className="mt-8 space-y-6">
+              {LOCAL_ITEMS.map(({ icon: Icon, title, description }) => (
+                <li
+                  key={title}
+                  className="group flex items-start gap-4 rounded-xl p-2 -mx-2 transition-colors duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] hover:bg-hx-surface-subtle/60"
+                >
+                  <Icon
+                    className="mt-0.5 h-5 w-5 shrink-0 text-hx-ink transition-transform duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105"
+                    strokeWidth={1.5}
                     aria-hidden="true"
                   />
-                  <span>{item}</span>
+                  <div>
+                    <p className="text-[15px] font-medium text-hx-ink">
+                      {title}
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-hx-ink-secondary">
+                      {description}
+                    </p>
+                  </div>
                 </li>
               ))}
             </ul>
-          </div>
+          </ScrollReveal>
 
-          <div className="border-t border-hx-border pt-4">
-            <h3 className="font-display text-base font-medium text-hx-ink">
+          {/* Right column: Only when you choose */}
+          <ScrollReveal delay={2} className="lg:pl-20">
+            <h3 className="font-display text-xl font-medium tracking-[-0.015em] text-hx-ink">
               Only when you choose
             </h3>
-            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-hx-muted">
-              {OPTIONAL_FEATURES.map((item) => (
-                <li key={item} className="flex gap-3">
-                  <span
-                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-hx-border-hover"
+
+            <ul className="mt-8 space-y-6">
+              {OPTIONAL_ITEMS.map(({ icon: Icon, title, description }) => (
+                <li
+                  key={title}
+                  className="group flex items-start gap-4 rounded-xl p-2 -mx-2 transition-colors duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] hover:bg-hx-surface-subtle/60"
+                >
+                  <Icon
+                    className="mt-0.5 h-5 w-5 shrink-0 text-hx-ink-secondary transition-[color,transform] duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105 group-hover:text-hx-ink"
+                    strokeWidth={1.5}
                     aria-hidden="true"
                   />
-                  <span>{item}</span>
+                  <div>
+                    <p className="text-[15px] font-medium text-hx-ink">
+                      {title}
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-hx-ink-secondary">
+                      {description}
+                    </p>
+                  </div>
                 </li>
               ))}
             </ul>
-          </div>
+          </ScrollReveal>
         </div>
 
-        <p className="mt-8 text-xs leading-relaxed text-hx-muted">
-          The website itself does not connect to your devices or call a model.
+        <p className="mt-14 border-t border-hx-border pt-6 text-xs leading-relaxed text-hx-muted">
+          This website does not connect to your devices or call a model.
         </p>
       </div>
     </section>

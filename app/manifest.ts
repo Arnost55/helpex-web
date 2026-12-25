@@ -5,10 +5,10 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "HelpeX — A home AI agent that asks before it acts",
+    name: "HelpeX — All in one control for everything",
     short_name: "HelpeX",
     description:
-      "A local-first home AI agent in private alpha. It answers from your own cameras and sensors, and asks before anything changes state.",
+      "All in one control for everything. A local-first home AI agent in private alpha that answers from your own cameras and sensors, and asks before anything changes state.",
     start_url: assetPath("/"),
     scope: assetPath("/"),
     display: "standalone",

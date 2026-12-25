@@ -8,7 +8,7 @@ import { CopyCodeBlock } from "@/components/subpages/code-block";
 export const metadata: Metadata = {
   title: "Developers",
   description:
-    "A modular agent architecture with MCP tool connectivity and permissioned execution, under active development.",
+    "A modular agent architecture with tool connectivity and permissioned execution, under active development.",
 };
 
 const DOC_NAV = [
@@ -57,8 +57,8 @@ const SCHEMA_TIERS = [
     tier: "READ",
     policy: "Allowed",
     rule: "Allowed automatically",
-    target: "Frigate NVR",
-    op: "frigate.events.list",
+    target: "Surveillance system",
+    op: "surveillance.events.list",
     dotClass: "bg-hx-green",
     textClass: "text-hx-green",
   },
@@ -84,10 +84,10 @@ const SCHEMA_TIERS = [
     tier: "SENSITIVE",
     policy: "Blocked",
     rule: "Blocked by default",
-    target: "Jablotron JA-100",
-    op: "jablotron.disarm",
-    dotClass: "bg-hx-rust-bright",
-    textClass: "text-hx-rust-bright",
+    target: "Alarm panel",
+    op: "alarm.disarm",
+    dotClass: "bg-hx-rust",
+    textClass: "text-hx-rust",
   },
 ] as const;
 
@@ -98,7 +98,7 @@ export default function DevelopersPage() {
         index="04"
         eyebrow="Developers / Extensibility"
         title="Built to be extended."
-        description="HelpeX is being developed as a modular platform. MCP provides a path for tool connectivity; a separate policy boundary governs what the agent may request."
+        description="HelpeX is being developed as a modular platform. Tool connectors provide a path for connectivity; a separate policy boundary governs what the agent may request."
         aside={
           <AsideCard label="Status">
             <p className="mt-3 flex items-center gap-2 text-sm text-hx-ink">
@@ -109,8 +109,9 @@ export default function DevelopersPage() {
               Private alpha · No public SDK yet
             </p>
             <p className="mt-2 text-xs leading-relaxed text-hx-muted">
-              The extension model is still being shaped, so nothing here is a
-              stable API contract. Early feedback is welcome.
+              HelpeX is an early-stage startup — selected components are
+              source-available, and not all code is public. The extension model
+              is still being shaped, so nothing here is a stable API contract.
             </p>
           </AsideCard>
         }
@@ -122,18 +123,21 @@ export default function DevelopersPage() {
           label="A modular foundation"
           title="Connect capability. Keep control."
         >
-          <p className="max-w-2xl text-[15px] leading-relaxed text-hx-muted">
-            The integration layer handles MCP lifecycle and tool calls. The
+          <p className="max-w-2xl text-[15px] leading-relaxed text-hx-ink-secondary">
+            The integration layer handles tool lifecycle and tool calls. The
             authorization layer evaluates whether a request can proceed. They
             are separate responsibilities so adding a new tool never widens
             what the agent is allowed to execute on its own.
           </p>
           <Link
             href="/architecture/"
-            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-hx-ink transition-colors duration-150 ease-out hover:text-hx-amber"
+            className="group inline-flex min-h-11 items-center gap-2 text-sm font-medium text-hx-ink transition-colors duration-150 ease-out hover:text-hx-amber"
           >
             Review the architecture
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </Link>
         </DocSection>
 
@@ -142,7 +146,7 @@ export default function DevelopersPage() {
           label="Permission flow"
           title="Proposal, policy, then execution"
         >
-          <p className="max-w-2xl text-[15px] leading-relaxed text-hx-muted">
+          <p className="max-w-2xl text-[15px] leading-relaxed text-hx-ink-secondary">
             Tool execution is structured as a proposal evaluated against policy
             before any side effect happens. The snippet below is a conceptual
             example only.
@@ -158,28 +162,28 @@ export default function DevelopersPage() {
           id="extension-rules"
           label="Extension principles"
           title="A tool is a capability, not a permission"
-          intro="MCP makes tools discoverable. HelpeX keeps authorization a separate policy concern, so exposure never implies authority."
+          intro="Tool discovery makes capabilities discoverable. HelpeX keeps authorization a separate policy concern, so exposure never implies authority."
         >
-          <ol>
+          <ol className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {EXTENSION_RULES.map((rule) => (
               <li
                 key={rule.step}
-                className="border-t border-hx-border py-6 sm:grid sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-6"
+                className="hx-panel hx-hover-lift rounded-2xl p-5 sm:p-6"
               >
-                <div className="flex items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
-                  <span className="text-xs tabular-nums text-hx-muted">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs tabular-nums text-hx-muted">
                     {rule.step}
                   </span>
-                  <span className="text-xs text-hx-muted">{rule.phase}</span>
+                  <span className="rounded-md border border-hx-border bg-hx-surface-subtle px-2 py-0.5 font-mono text-[11px] text-hx-ink-secondary">
+                    {rule.phase}
+                  </span>
                 </div>
-                <div className="mt-2 sm:mt-0">
-                  <h3 className="text-[15px] font-medium leading-snug text-hx-ink">
-                    {rule.title}
-                  </h3>
-                  <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-hx-muted">
-                    {rule.body}
-                  </p>
-                </div>
+                <h3 className="mt-4 font-display text-[17px] font-medium leading-snug tracking-[-0.015em] text-hx-ink">
+                  {rule.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-hx-ink-secondary">
+                  {rule.body}
+                </p>
               </li>
             ))}
           </ol>
@@ -191,77 +195,82 @@ export default function DevelopersPage() {
           title="Authorization tiers at a glance"
           intro="Proposed operations map to the same four permission tiers shown in the interactive policy matrix."
         >
-          <div
-            role="region"
-            aria-label="Authorization tiers"
-            tabIndex={0}
-            className="overflow-x-auto border-y border-hx-border"
-          >
-            <table className="w-full min-w-[660px] border-collapse text-left">
-              <thead>
-                <tr className="border-b border-hx-border">
-                  <th
-                    scope="col"
-                    className="py-3 pr-4 text-xs font-medium text-hx-muted"
-                  >
-                    Tier
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-4 py-3 text-xs font-medium text-hx-muted"
-                  >
-                    Policy
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-4 py-3 text-xs font-medium text-hx-muted"
-                  >
-                    Rule
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-4 py-3 text-xs font-medium text-hx-muted"
-                  >
-                    Example target
-                  </th>
-                  <th
-                    scope="col"
-                    className="py-3 pl-4 text-xs font-medium text-hx-muted"
-                  >
-                    Illustrative op
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-hx-border">
-                {SCHEMA_TIERS.map((row) => (
-                  <tr key={row.tier}>
-                    <td className="py-4 pr-4 align-top whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center gap-2 font-mono text-xs font-medium ${row.textClass}`}
-                      >
-                        <span
-                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${row.dotClass}`}
-                          aria-hidden="true"
-                        />
-                        {row.tier}
-                      </span>
-                    </td>
-                    <td className="px-4 py-4 align-top text-sm font-medium text-hx-ink">
-                      {row.policy}
-                    </td>
-                    <td className="px-4 py-4 align-top text-sm leading-snug text-hx-muted">
-                      {row.rule}
-                    </td>
-                    <td className="px-4 py-4 align-top text-sm text-hx-ink">
-                      {row.target}
-                    </td>
-                    <td className="py-4 pl-4 align-top font-mono text-xs text-hx-muted">
-                      {row.op}
-                    </td>
+          <div className="hx-panel overflow-hidden rounded-2xl">
+            <div
+              role="region"
+              aria-label="Authorization tiers"
+              tabIndex={0}
+              className="overflow-x-auto"
+            >
+              <table className="w-full min-w-[660px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-hx-border bg-hx-surface-subtle">
+                    <th
+                      scope="col"
+                      className="px-5 py-3 font-mono text-[11px] font-normal uppercase tracking-[0.06em] text-hx-muted"
+                    >
+                      Tier
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-4 py-3 font-mono text-[11px] font-normal uppercase tracking-[0.06em] text-hx-muted"
+                    >
+                      Policy
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-4 py-3 font-mono text-[11px] font-normal uppercase tracking-[0.06em] text-hx-muted"
+                    >
+                      Rule
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-4 py-3 font-mono text-[11px] font-normal uppercase tracking-[0.06em] text-hx-muted"
+                    >
+                      Example target
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-5 py-3 font-mono text-[11px] font-normal uppercase tracking-[0.06em] text-hx-muted"
+                    >
+                      Illustrative op
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-hx-border">
+                  {SCHEMA_TIERS.map((row) => (
+                    <tr
+                      key={row.tier}
+                      className="transition-colors duration-150 hover:bg-hx-surface-hover/60"
+                    >
+                      <td className="px-5 py-4 align-top whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center gap-2 font-mono text-xs font-medium ${row.textClass}`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${row.dotClass}`}
+                            aria-hidden="true"
+                          />
+                          {row.tier}
+                        </span>
+                      </td>
+                      <td className="px-4 py-4 align-top text-sm font-medium text-hx-ink">
+                        {row.policy}
+                      </td>
+                      <td className="px-4 py-4 align-top text-sm leading-snug text-hx-ink-secondary">
+                        {row.rule}
+                      </td>
+                      <td className="px-4 py-4 align-top text-sm text-hx-ink">
+                        {row.target}
+                      </td>
+                      <td className="px-5 py-4 align-top font-mono text-xs text-hx-muted">
+                        {row.op}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
           <p className="text-xs leading-relaxed text-hx-muted">
             Illustrative developer guidance. No public SDK, stable API contract,
@@ -274,26 +283,31 @@ export default function DevelopersPage() {
           label="Alpha status"
           title="Foundational work is underway"
         >
-          <div className="rounded-xl border border-hx-border bg-hx-surface p-6 sm:p-8">
-            <p className="flex items-center gap-2 text-xs text-hx-muted">
+          <div className="rounded-3xl border border-white/[0.08] bg-[#141416] p-8 text-[#f4f3ef] sm:p-12">
+            <p className="flex items-center gap-2 font-mono text-xs text-white/65">
               <span
-                className="h-1.5 w-1.5 shrink-0 rounded-full bg-hx-green"
+                className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#4cc38a]"
                 aria-hidden="true"
               />
               Private alpha
             </p>
-            <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-hx-muted">
-              No public SDK, stable API contract, or integration catalog is
-              being announced yet. Developer feedback can help shape the
-              interfaces and extension model before they are presented as
-              stable.
+            <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/75">
+              HelpeX is an early-stage startup: selected components are
+              source-available, and not all code is public. No public SDK,
+              stable API contract, or integration catalog is being announced
+              yet. Developer feedback can help shape the interfaces and
+              extension model before they are presented as stable.
             </p>
             <Link
               href="/contact/"
-              className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-hx-amber px-5 py-2.5 text-sm font-medium text-hx-bg transition-colors duration-150 ease-out hover:bg-hx-amber-hover"
+              className="hx-btn-light group mt-6 inline-flex h-11 items-center justify-center gap-2 px-5 text-sm font-medium active:scale-[0.98]"
             >
               Contact HelpeX
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
             </Link>
           </div>
         </DocSection>

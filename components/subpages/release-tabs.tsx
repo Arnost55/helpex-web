@@ -11,7 +11,7 @@ import {
   Server,
 } from "lucide-react";
 
-type PlatformKey = "desktop" | "raspberry-pi" | "linux";
+type PlatformKey = "desktop" | "arm-board" | "linux";
 
 interface PlatformSpec {
   key: PlatformKey;
@@ -36,9 +36,9 @@ const PLATFORMS: PlatformSpec[] = [
     target: "desktop-x86_64-arm64",
     icon: Monitor,
     summary:
-      "Native Slint UI binary target built for responsive local-first workflows without shipping a bundled browser runtime.",
+      "Native desktop UI binary target built for responsive local-first workflows without shipping a bundled browser runtime.",
     specs: [
-      { label: "UI target", value: "Native Slint binary" },
+      { label: "UI target", value: "Native desktop binary" },
       { label: "Planning target", value: "8 GB RAM · 2+ CPU cores" },
       { label: "Binding", value: "Localhost (127.0.0.1)" },
     ],
@@ -50,16 +50,16 @@ const PLATFORMS: PlatformSpec[] = [
     command: "sha256sum helpex-v0.4-alpha-desktop-x86_64-arm64.tar.zst",
   },
   {
-    key: "raspberry-pi",
-    label: "Raspberry Pi",
-    subtitle: "ARM64 / Pi 4 & 5",
-    target: "linux-arm64-rpi",
+    key: "arm-board",
+    label: "ARM board",
+    subtitle: "ARM64 / low-power",
+    target: "linux-arm64-sbc",
     icon: Cpu,
     summary:
-      "Headless HelpeX Core service for always-on home hardware, paired with an optional remote Slint or web companion.",
+      "Headless HelpeX Core service for always-on home hardware, paired with an optional remote desktop or web companion.",
     specs: [
       { label: "Mode", value: "Headless Core + remote UI" },
-      { label: "Hardware", value: "Raspberry Pi 4 / 5 (ARM64)" },
+      { label: "Hardware", value: "ARM64 single-board computer" },
       { label: "Footprint", value: "Low-memory runtime target" },
     ],
     notes: [
@@ -67,7 +67,7 @@ const PLATFORMS: PlatformSpec[] = [
       "Remote access uses authenticated gateway tokens over a private LAN or TLS tunnel.",
       "On-device models are optional; route inference to a separate host when needed.",
     ],
-    command: "sha256sum helpex-v0.4-alpha-linux-arm64-rpi.tar.zst",
+    command: "sha256sum helpex-v0.4-alpha-linux-arm64-sbc.tar.zst",
   },
   {
     key: "linux",
@@ -76,15 +76,15 @@ const PLATFORMS: PlatformSpec[] = [
     target: "linux-x86_64-arm64",
     icon: Server,
     summary:
-      "AppImage and native binary targets with optional systemd supervision and loopback-only defaults.",
+      "Portable and native binary targets with optional service supervision and loopback-only defaults.",
     specs: [
-      { label: "Packaging", value: "AppImage / native binary" },
-      { label: "Service", value: "Optional systemd unit" },
+      { label: "Packaging", value: "Portable / native binary" },
+      { label: "Service", value: "Optional service unit" },
       { label: "Default bind", value: "127.0.0.1 (loopback)" },
     ],
     notes: [
       "Binds to 127.0.0.1 by default; LAN exposure requires explicit operator opt-in.",
-      "Runs cleanly as a user service or dedicated least-privilege systemd unit.",
+      "Runs cleanly as a user service or dedicated least-privilege service unit.",
       "Permission boundary stays separated from the agent reasoning loop.",
     ],
     command: "sha256sum helpex-v0.4-alpha-linux-x86_64-arm64.tar.zst",
@@ -135,17 +135,20 @@ export function ReleaseTabs() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="overflow-hidden rounded-2xl border border-hx-border bg-hx-surface">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hx-border px-5 py-4 sm:px-6">
+    <div className="space-y-5">
+      <div className="hx-panel overflow-hidden rounded-3xl">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hx-border bg-hx-surface-subtle px-5 py-3.5 sm:px-6">
           <div className="flex flex-wrap items-center gap-3 text-sm">
-            <span className="font-mono text-xs text-hx-ink">v0.4-alpha</span>
+            <span className="inline-flex items-center gap-2 font-mono text-xs text-hx-ink tabular-nums">
+              <span className="h-1.5 w-1.5 rounded-full bg-hx-green" aria-hidden="true" />
+              v0.4-alpha
+            </span>
             <span className="text-hx-border-strong" aria-hidden="true">
               ·
             </span>
-            <span className="text-hx-muted">Private alpha · source build</span>
+            <span className="text-xs text-hx-ink-secondary">Private alpha · source build</span>
           </div>
-          <span className="text-xs text-hx-muted">
+          <span className="font-mono text-xs text-hx-muted">
             No public installer or checksum yet
           </span>
         </div>
@@ -154,7 +157,7 @@ export function ReleaseTabs() {
           role="tablist"
           aria-label="Release platform targets"
           aria-orientation="horizontal"
-          className="flex gap-6 overflow-x-auto border-b border-hx-border px-5 sm:px-6"
+          className="flex gap-7 overflow-x-auto border-b border-hx-border bg-hx-surface px-5 sm:px-6"
         >
           {PLATFORMS.map((platform, index) => {
             const isSelected = platform.key === activeKey;
@@ -187,13 +190,13 @@ export function ReleaseTabs() {
                   "inline-flex min-h-12 shrink-0 items-center gap-2 border-b-2 px-0 text-sm font-medium transition-colors duration-150 ease-out",
                   isSelected
                     ? "border-hx-amber text-hx-ink"
-                    : "border-transparent text-hx-muted hover:text-hx-ink",
+                    : "border-transparent text-hx-muted hover:text-hx-ink-secondary",
                   FOCUS_RING,
                 ].join(" ")}
               >
                 <PlatformIcon
                   className={`h-4 w-4 ${isSelected ? "text-hx-amber" : "text-hx-muted"}`}
-                  strokeWidth={1.5}
+                  strokeWidth={1.6}
                   aria-hidden="true"
                 />
                 {platform.label}
@@ -211,39 +214,43 @@ export function ReleaseTabs() {
               id={`release-panel-${platform.key}`}
               aria-labelledby={`release-tab-${platform.key}`}
               hidden={!isActive}
-              className="space-y-6 p-5 sm:p-6"
+              className="bg-hx-surface p-5 sm:p-7"
             >
+              <div className={isActive ? "hx-enter-soft space-y-6" : "space-y-6"}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h3 className="font-display text-xl font-semibold text-hx-ink">
+                  <h3 className="font-display text-xl font-medium tracking-[-0.02em] text-hx-ink">
                     {platform.label}{" "}
                     <span className="font-sans text-sm font-normal text-hx-muted">
                       {platform.subtitle}
                     </span>
                   </h3>
-                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-hx-muted">
+                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-hx-ink-secondary">
                     {platform.summary}
                   </p>
                 </div>
-                <span className="rounded-md border border-hx-border bg-hx-bg px-2.5 py-1 font-mono text-xs text-hx-muted">
+                <span className="rounded-md border border-hx-border bg-hx-surface-subtle px-2.5 py-1 font-mono text-xs text-hx-ink-secondary">
                   {platform.target}
                 </span>
               </div>
 
-              <dl className="grid grid-cols-1 gap-4 border-y border-hx-border py-4 sm:grid-cols-3">
+              <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {platform.specs.map((spec) => (
-                  <div key={spec.label}>
-                    <dt className="font-mono text-xs text-hx-muted">
+                  <div
+                    key={spec.label}
+                    className="rounded-xl border border-hx-border bg-hx-surface-subtle p-4"
+                  >
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-hx-muted">
                       {spec.label}
                     </dt>
-                    <dd className="mt-1 text-sm font-medium text-hx-ink">
+                    <dd className="mt-1.5 text-sm font-medium text-hx-ink tabular-nums">
                       {spec.value}
                     </dd>
                   </div>
                 ))}
               </dl>
 
-              <ul className="space-y-2 text-sm leading-relaxed text-hx-muted">
+              <ul className="space-y-2.5 text-sm leading-relaxed text-hx-ink-secondary">
                 {platform.notes.map((note) => (
                   <li key={note} className="flex items-start gap-2.5">
                     <span
@@ -259,15 +266,15 @@ export function ReleaseTabs() {
                 href="https://github.com/helpex-dev/helpex"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-hx-ink underline-offset-4 transition-colors duration-150 ease-out hover:underline"
+                className={`inline-flex min-h-10 items-center gap-2 text-sm font-medium text-hx-ink underline decoration-hx-border-strong underline-offset-4 transition-colors duration-150 ease-out hover:decoration-hx-amber ${FOCUS_RING}`}
               >
-                View source on GitHub
-                <ExternalLink className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                View source repository
+                <ExternalLink className="h-4 w-4 text-hx-muted" strokeWidth={1.6} aria-hidden="true" />
               </a>
 
-              <div className="overflow-hidden rounded-xl border border-hx-border bg-hx-bg">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hx-border px-4 py-2.5">
-                  <span className="font-mono text-xs text-hx-muted">
+              <div className="hx-panel-well overflow-hidden rounded-2xl">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-hx-surface/[0.04] px-4 py-2.5">
+                  <span className="font-mono text-xs text-white/65">
                     SHA-256 verification
                   </span>
                   <button
@@ -278,29 +285,29 @@ export function ReleaseTabs() {
                         ? "Verification command copied"
                         : "Copy SHA-256 verification command"
                     }
-                    className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md border border-hx-border bg-hx-surface px-3 py-1.5 font-mono text-xs text-hx-ink transition-colors duration-150 ease-out hover:border-hx-border-hover hover:bg-hx-surface-hover ${FOCUS_RING}`}
+                    className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md border border-white/15 bg-hx-surface/10 px-3 py-1 font-mono text-xs text-[#f4f3ef] transition-colors duration-150 ease-out hover:border-white/25 hover:bg-hx-surface/15 ${FOCUS_RING}`}
                   >
                     {copyState === "copied" ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-hx-green" aria-hidden="true" />
+                        <Check className="h-3.5 w-3.5 text-[#4cc38a]" aria-hidden="true" />
                         <span>Copied</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3.5 w-3.5 text-hx-muted" aria-hidden="true" />
+                        <Copy className="h-3.5 w-3.5 text-white/70" aria-hidden="true" />
                         <span>Copy</span>
                       </>
                     )}
                   </button>
                 </div>
 
-                <div className="px-4 py-3">
-                  <code className="block overflow-x-auto font-mono text-xs leading-relaxed text-hx-ink">
+                <div className="px-4 py-3.5">
+                  <code className="block overflow-x-auto font-mono text-xs leading-relaxed text-[#f4f3ef] tabular-nums">
                     {platform.command}
                   </code>
                 </div>
 
-                <div className="flex items-start gap-2 border-t border-hx-border px-4 py-3 font-mono text-xs leading-relaxed text-hx-muted">
+                <div className="flex items-start gap-2 border-t border-white/10 bg-hx-surface/[0.03] px-4 py-3 font-mono text-xs leading-relaxed text-white/60">
                   <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span aria-live="polite">
                     {copyState === "error"
@@ -311,22 +318,23 @@ export function ReleaseTabs() {
                   </span>
                 </div>
               </div>
+              </div>
             </div>
           );
         })}
       </div>
 
-      <div className="rounded-2xl border border-hx-border bg-hx-surface p-5">
+      <div className="hx-panel rounded-2xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-display text-sm font-semibold text-hx-ink">
+          <h3 className="font-display text-sm font-medium text-hx-ink">
             Runtime footprint target
           </h3>
-          <span className="font-mono text-xs text-hx-muted">
+          <span className="rounded-md border border-hx-border bg-hx-surface-subtle px-2 py-0.5 font-mono text-[11px] text-hx-muted">
             Design target, not a benchmark
           </span>
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-hx-muted">
-          HelpeX targets a native Slint desktop UI that avoids bundling a
+        <p className="mt-2.5 text-sm leading-relaxed text-hx-ink-secondary">
+          HelpeX targets a native desktop UI that avoids bundling a
           browser runtime. No measured RAM figure is published yet, so treat
           footprint claims as design goals rather than benchmarks.
         </p>

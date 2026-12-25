@@ -6,3 +6,6 @@ out/
 .DS_Store
 .env*
 !.env.example
+data/
+*.sqlite3
+*.sqlite3-*
