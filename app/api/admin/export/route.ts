@@ -34,8 +34,12 @@ export async function GET(request: Request) {
   }
 
   const searchParams = new URL(request.url).searchParams;
-  const view: WaitlistStatus | "active" | "removed" =
-    searchParams.get("view") === "removed" ? "removed" : "active";
+  const viewParam = searchParams.get("view");
+  if (viewParam && viewParam !== "active" && viewParam !== "removed" && viewParam !== "all") {
+    return NextResponse.json({ error: "Invalid view filter." }, { status: 400 });
+  }
+  const view: "active" | "removed" | "all" =
+    viewParam === "removed" || viewParam === "all" ? viewParam : "active";
 
   const statusParam = searchParams.get("status");
   let status: WaitlistStatus | "all" = "all";

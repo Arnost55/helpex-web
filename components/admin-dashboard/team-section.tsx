@@ -80,13 +80,23 @@ export function TeamSection({
         | { members?: TeamMember[]; error?: string }
         | null;
       if (!response.ok || !data?.members) {
-        setLoadError(data?.error?.trim() || "Could not load team profiles.");
+        const message = data?.error?.trim() || "Could not load team profiles.";
+        if (silent) {
+          setActionError(message);
+        } else {
+          setLoadError(message);
+        }
         return;
       }
       setMembers(data.members);
       setLoadError("");
     } catch {
-      setLoadError("Network error while loading team profiles.");
+      const message = "Network error while loading team profiles.";
+      if (silent) {
+        setActionError(message);
+      } else {
+        setLoadError(message);
+      }
     } finally {
       if (!silent) {
         setLoading(false);

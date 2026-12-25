@@ -188,7 +188,14 @@ export function addWaitlistEntry(
   name: string,
 ): { added: boolean } {
   const statement = getDb().prepare(
-    "INSERT OR IGNORE INTO waitlist (email, name, created_at) VALUES (?, ?, ?)",
+    `INSERT INTO waitlist (email, name, created_at) VALUES (?, ?, ?)
+     ON CONFLICT(email) DO UPDATE SET
+       deleted_at = NULL,
+       status = 'pending',
+       notes = '',
+       name = excluded.name,
+       created_at = excluded.created_at
+     WHERE deleted_at IS NOT NULL`,
   );
   const result = statement.run(email, name, new Date().toISOString());
   return { added: Number(result.changes) > 0 };

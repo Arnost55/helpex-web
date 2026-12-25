@@ -13,6 +13,9 @@ function detectOs(userAgent: string): string {
   if (/Windows/i.test(userAgent)) {
     return "windows";
   }
+  if (/iPhone|iPad|iPod|CriOS/i.test(userAgent)) {
+    return "other";
+  }
   if (/Mac OS X|Macintosh/i.test(userAgent)) {
     return "macos";
   }

@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { getClientIp } from "@/lib/client-ip";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const ALLOWED_INTERESTS = new Set([
   "Early access",
@@ -13,61 +15,13 @@ const RATE_LIMIT_MAX_REQUESTS = 5;
 const DEFAULT_TO_EMAIL = "spolupraca.arnost@helpex.dev";
 const DEFAULT_FROM_EMAIL = "HelpeX <onboarding@resend.dev>";
 
-// In-memory rate limit bucket store for single-instance deployments.
-// Multi-instance / serverless deployments should use Redis or edge rate limiting.
-const rateLimitBuckets = new Map<string, number[]>();
-
-function getClientIp(request: Request): string {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    const firstIp = forwardedFor.split(",")[0]?.trim();
-    if (firstIp) {
-      return firstIp;
-    }
-  }
-
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) {
-    return realIp;
-  }
-
-  return "local";
-}
-
-function checkRateLimit(clientIp: string): { allowed: boolean; retryAfterSeconds: number } {
-  const now = Date.now();
-  const cutoff = now - RATE_LIMIT_WINDOW_MS;
-
-  const existing = rateLimitBuckets.get(clientIp) ?? [];
-  const recent = existing.filter((timestamp) => timestamp > cutoff);
-
-  if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
-    const oldestInWindow = recent[0] ?? now;
-    const retryAfterSeconds = Math.max(1, Math.ceil((oldestInWindow + RATE_LIMIT_WINDOW_MS - now) / 1000));
-    rateLimitBuckets.set(clientIp, recent);
-    return { allowed: false, retryAfterSeconds };
-  }
-
-  recent.push(now);
-  rateLimitBuckets.set(clientIp, recent);
-
-  if (rateLimitBuckets.size > 500) {
-    for (const [key, timestamps] of rateLimitBuckets.entries()) {
-      const pruned = timestamps.filter((timestamp) => timestamp > cutoff);
-      if (pruned.length === 0) {
-        rateLimitBuckets.delete(key);
-      } else {
-        rateLimitBuckets.set(key, pruned);
-      }
-    }
-  }
-
-  return { allowed: true, retryAfterSeconds: 0 };
-}
-
 export async function POST(request: Request) {
   const clientIp = getClientIp(request);
-  const rateLimit = checkRateLimit(clientIp);
+  const rateLimit = checkRateLimit(
+    `contact:${clientIp}`,
+    RATE_LIMIT_MAX_REQUESTS,
+    RATE_LIMIT_WINDOW_MS,
+  );
   if (!rateLimit.allowed) {
     return NextResponse.json(
       { error: "Too many messages sent from this address. Please wait a few minutes and try again." },

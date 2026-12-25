@@ -148,7 +148,10 @@ export function getSiteAnalytics(): AnalyticsData {
     other: 0,
   };
   for (const row of osRows) {
-    const key = row.os && row.os in osCounts ? row.os : "other";
+    const key =
+      row.os && Object.prototype.hasOwnProperty.call(osCounts, row.os)
+        ? row.os
+        : "other";
     osCounts[key] += Number(row.count);
   }
   const byOs: OsDownloadMetric[] = [
@@ -160,11 +163,6 @@ export function getSiteAnalytics(): AnalyticsData {
     byOs.push({ os: "Other", count: osCounts.other });
   }
 
-  const signupsRow = db
-    .prepare("SELECT COUNT(*) AS count FROM waitlist WHERE deleted_at IS NULL")
-    .get() as unknown as { count: number | bigint };
-  const signups = Number(signupsRow.count);
-
   const signupDayRows = db
     .prepare(
       "SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS count FROM waitlist WHERE deleted_at IS NULL AND created_at >= ? GROUP BY day",
@@ -174,7 +172,11 @@ export function getSiteAnalytics(): AnalyticsData {
     signupDayRows.map((row) => [row.day, Number(row.count)]),
   );
 
-  const visits = pageViews.total;
+  const signups = days.reduce(
+    (sum, day) => sum + (signupsByDay.get(day) ?? 0),
+    0,
+  );
+  const visits = pageViews.last14;
   const rate = visits > 0 ? signups / visits : 0;
   const conversionSeries = days.map((day, index) => {
     const dayViews = pageViews.series[index] ?? 0;

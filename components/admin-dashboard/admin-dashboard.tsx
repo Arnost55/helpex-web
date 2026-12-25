@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import {
   BarChart3,
   Inbox,
@@ -44,6 +45,7 @@ const SECTIONS: Array<{
 ];
 
 export function AdminDashboard({ analytics }: { analytics: AnalyticsData }) {
+  const router = useRouter();
   const [active, setActive] = useState<SectionId>("waitlist");
   const [authPhase, setAuthPhase] = useState<AuthPhase>("checking");
   const [configured, setConfigured] = useState(true);
@@ -111,6 +113,7 @@ export function AdminDashboard({ analytics }: { analytics: AnalyticsData }) {
       }
       setPassword("");
       setAuthPhase("ready");
+      router.refresh();
     } catch {
       setLoginError("Network error while signing in.");
     } finally {
