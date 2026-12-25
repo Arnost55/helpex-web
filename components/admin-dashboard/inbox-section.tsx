@@ -13,6 +13,7 @@ import {
   SectionHeader,
   formatShortDate,
 } from "@/components/admin-dashboard/ui";
+import { assetPath } from "@/lib/asset-path";
 
 type InboxKind = "contact" | "bug";
 
@@ -26,10 +27,6 @@ interface InboxItem {
   source: string;
   createdAt: string;
   resolved: boolean;
-}
-
-interface InboxApiResponse {
-  items: InboxItem[];
 }
 
 type InboxScope = "open" | "resolved" | "all";
@@ -54,22 +51,24 @@ export function InboxSection() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/inbox", { cache: "no-store" });
+      const response = await fetch(assetPath("/api/admin/inbox/"), {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
       if (!response.ok) {
-        const body = await response.json().catch(() => null);
-        throw new Error(body?.error ?? `Request failed (${response.status})`);
+        throw new Error("Could not load inbox.");
       }
-      const data: InboxApiResponse = await response.json();
-      setItems(data.items);
+      const data = (await response.json()) as { items: InboxItem[] };
+      setItems(data.items ?? []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load inbox.");
+      setError(err instanceof Error ? err.message : "Network error while loading inbox.");
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchItems();
+    void fetchItems();
   }, [fetchItems]);
 
   const counts = useMemo(() => {
@@ -94,34 +93,31 @@ export function InboxSection() {
 
   async function toggleResolved(item: InboxItem) {
     const nextResolved = !item.resolved;
-
-    // Optimistic update
-    setItems((previous) =>
-      previous.map((entry) =>
-        entry.id === item.id ? { ...entry, resolved: nextResolved } : entry,
-      ),
-    );
-    if (nextResolved && scope === "open" && expandedId === item.id) {
-      setExpandedId(null);
-    }
-    setLiveMessage(
-      `${item.kind === "bug" ? "Bug report" : "Contact message"} from ${item.name} ${
-        nextResolved ? "marked resolved." : "reopened."
-      }`,
-    );
-
-    // Persist
     try {
-      const response = await fetch("/api/admin/inbox", {
+      const response = await fetch(assetPath("/api/admin/inbox/"), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({ id: item.id, resolved: nextResolved }),
       });
       if (!response.ok) {
-        throw new Error("Failed to persist.");
+        throw new Error("Could not update item.");
       }
-    } catch {
-      setLiveMessage("Status updated locally; failed to persist to server.");
+      setItems((previous) =>
+        previous.map((entry) =>
+          entry.id === item.id ? { ...entry, resolved: nextResolved } : entry,
+        ),
+      );
+      if (nextResolved && scope === "open" && expandedId === item.id) {
+        setExpandedId(null);
+      }
+      setLiveMessage(
+        `${item.kind === "bug" ? "Bug report" : "Contact message"} from ${item.name} ${
+          nextResolved ? "marked resolved." : "reopened."
+        }`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update item.");
     }
   }
 
@@ -131,55 +127,22 @@ export function InboxSection() {
     { key: "all", label: "All", count: counts.all },
   ];
 
-  if (loading && items.length === 0) {
-    return (
-      <div>
-        <SectionHeader
-          eyebrow="06 / Contact & bug inbox"
-          title="Triage inbox"
-          description="Contact-form messages and bug reports."
-        />
-        <Panel className="mt-5">
-          <EmptyState>Loading inbox…</EmptyState>
-        </Panel>
-      </div>
-    );
-  }
-
-  if (error && items.length === 0) {
-    return (
-      <div>
-        <SectionHeader
-          eyebrow="06 / Contact & bug inbox"
-          title="Triage inbox"
-          description="Contact-form messages and bug reports."
-        />
-        <Panel className="mt-5">
-          <div className="p-4 text-center">
-            <p className="text-[13px] text-white/70">{error}</p>
-            <button
-              type="button"
-              onClick={fetchItems}
-              className={`${BTN_SECONDARY} mt-3`}
-            >
-              Retry
-            </button>
-          </div>
-        </Panel>
-      </div>
-    );
-  }
-
   return (
     <div>
       <p className="sr-only" role="status" aria-live="polite">
         {liveMessage}
       </p>
 
+      {error && (
+        <p className="mt-4 rounded-md border border-white/15 bg-white/[0.03] px-3 py-2 text-[12px] text-white/75">
+          {error}
+        </p>
+      )}
+
       <SectionHeader
         eyebrow="06 / Contact & bug inbox"
         title="Triage inbox"
-        description="Contact-form messages and bug reports stored in the inbox store."
+        description="Contact-form messages and bug reports. Expand to read the full body, then mark resolved in one click. Data is loaded from the live inbox API."
       />
 
       <Panel className="mt-5 overflow-hidden">
@@ -220,7 +183,11 @@ export function InboxSection() {
           </select>
         </div>
 
-        {filteredItems.length === 0 ? (
+        {loading ? (
+          <div className="p-8 text-center">
+            <p className="text-[13px] text-white/45">Loading inbox items…</p>
+          </div>
+        ) : filteredItems.length === 0 ? (
           <EmptyState>
             {scope === "open"
               ? "No open messages. Resolved items stay under the Resolved tab."

@@ -13,12 +13,7 @@ import {
   SectionHeader,
   TEXTAREA_CLASS,
 } from "@/components/admin-dashboard/ui";
-
-interface FaqItem {
-  id: string;
-  question: string;
-  answer: string;
-}
+import { assetPath } from "@/lib/asset-path";
 
 interface SiteBanner {
   active: boolean;
@@ -27,7 +22,13 @@ interface SiteBanner {
   ctaHref: string;
 }
 
-interface SiteSettingsResponse {
+interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+interface SiteSettings {
   banner: SiteBanner;
   faqs: FaqItem[];
 }
@@ -41,7 +42,12 @@ const EMPTY_FAQ: FaqFormState = { question: "", answer: "" };
 const SMALL_SECONDARY = `${BTN_SECONDARY} !h-7 !px-2.5 !text-[12px]`;
 
 export function SiteControlsSection() {
-  const [banner, setBanner] = useState<SiteBanner>({ active: false, message: "", ctaLabel: "", ctaHref: "" });
+  const [banner, setBanner] = useState<SiteBanner>({
+    active: false,
+    message: "",
+    ctaLabel: "",
+    ctaHref: "",
+  });
   const [faqs, setFaqs] = useState<FaqItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -55,24 +61,53 @@ export function SiteControlsSection() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/site", { cache: "no-store" });
+      const response = await fetch(assetPath("/api/admin/site/"), {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
       if (!response.ok) {
-        const body = await response.json().catch(() => null);
-        throw new Error(body?.error ?? `Request failed (${response.status})`);
+        throw new Error("Could not load site settings.");
       }
-      const data: SiteSettingsResponse = await response.json();
-      setBanner(data.banner);
-      setFaqs(data.faqs);
+      const data = (await response.json()) as SiteSettings;
+      setBanner(data.banner ?? { active: false, message: "", ctaLabel: "", ctaHref: "" });
+      setFaqs(data.faqs ?? []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load site settings.");
+      setError(err instanceof Error ? err.message : "Network error while loading site settings.");
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchSettings();
+    void fetchSettings();
   }, [fetchSettings]);
+
+  async function saveSettings(bannerOverride?: SiteBanner, faqsOverride?: FaqItem[]) {
+    try {
+      const response = await fetch(assetPath("/api/admin/site/"), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          banner: bannerOverride ?? banner,
+          faqs: faqsOverride ?? faqs,
+        }),
+      });
+      if (!response.ok) {
+        throw new Error("Could not save site settings.");
+      }
+      setLiveMessage("Site settings saved.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save site settings.");
+    }
+  }
+
+  function toggleBanner() {
+    const next = { ...banner, active: !banner.active };
+    setBanner(next);
+    setLiveMessage(`Announcement banner ${next.active ? "activated" : "turned off"}.`);
+    void saveSettings(next);
+  }
 
   function openNewFaq() {
     setEditingId("new");
@@ -88,7 +123,7 @@ export function SiteControlsSection() {
     setConfirmDeleteId(null);
   }
 
-  function saveFaq() {
+  async function saveFaq() {
     const question = faqForm.question.trim();
     const answer = faqForm.answer.trim();
     if (!question || !answer) {
@@ -96,137 +131,28 @@ export function SiteControlsSection() {
       return;
     }
 
-    let updatedFaqs: FaqItem[];
-    if (editingId === "new") {
-      const newFaq: FaqItem = { id: `faq-${Date.now()}`, question, answer };
-      updatedFaqs = [...faqs, newFaq];
-      setLiveMessage("FAQ added.");
-    } else if (editingId) {
-      updatedFaqs = faqs.map((faq) =>
-        faq.id === editingId ? { ...faq, question, answer } : faq,
-      );
-      setLiveMessage("FAQ saved.");
-    } else {
-      return;
-    }
+    const nextFaqs = editingId === "new"
+      ? [...faqs, { id: "faq-" + crypto.randomUUID(), question, answer }]
+      : faqs.map((faq) =>
+          faq.id === editingId ? { ...faq, question, answer } : faq,
+        );
 
-    // Optimistic update
-    setFaqs(updatedFaqs);
+    setFaqs(nextFaqs);
     setEditingId(null);
     setFaqError("");
-
-    // Persist
-    fetch("/api/admin/site", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ faqs: updatedFaqs }),
-    }).catch(() => {
-      setLiveMessage("FAQ saved locally; failed to persist to server.");
-    });
+    setLiveMessage(editingId === "new" ? "FAQ added." : "FAQ saved.");
+    await saveSettings(undefined, nextFaqs);
   }
 
-  async function deleteFaq(faq: FaqItem) {
-    const updatedFaqs = faqs.filter((entry) => entry.id !== faq.id);
-    setFaqs(updatedFaqs);
-
+  function deleteFaq(faq: FaqItem) {
+    const nextFaqs = faqs.filter((entry) => entry.id !== faq.id);
+    setFaqs(nextFaqs);
     if (editingId === faq.id) {
       setEditingId(null);
     }
     setConfirmDeleteId(null);
     setLiveMessage("FAQ deleted.");
-
-    // Persist
-    try {
-      const response = await fetch("/api/admin/site", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ faqs: updatedFaqs }),
-      });
-      if (!response.ok) {
-        throw new Error("Failed to persist FAQ deletion.");
-      }
-    } catch {
-      setLiveMessage("FAQ deleted locally; failed to persist to server.");
-    }
-  }
-
-  async function toggleBanner() {
-    const nextActive = !banner.active;
-    const updatedBanner = { ...banner, active: nextActive };
-    setBanner(updatedBanner);
-    setLiveMessage(
-      `Announcement banner ${nextActive ? "activated" : "turned off"}.`,
-    );
-
-    try {
-      const response = await fetch("/api/admin/site", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ banner: updatedBanner }),
-      });
-      if (!response.ok) {
-        throw new Error("Failed to persist banner state.");
-      }
-    } catch {
-      setLiveMessage("Banner state updated locally; failed to persist to server.");
-    }
-  }
-
-  async function updateBannerField(update: Partial<SiteBanner>) {
-    const updated = { ...banner, ...update };
-    setBanner(updated);
-
-    try {
-      const response = await fetch("/api/admin/site", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ banner: updated }),
-      });
-      if (!response.ok) {
-        throw new Error("Failed to persist banner.");
-      }
-    } catch {
-      setLiveMessage("Banner updated locally; failed to persist to server.");
-    }
-  }
-
-  if (loading && faqs.length === 0 && !banner.message) {
-    return (
-      <div>
-        <SectionHeader
-          eyebrow="03 / Site controls"
-          title="Banner & FAQs"
-          description="Control the public announcement banner and landing-page FAQ list."
-        />
-        <Panel className="mt-5">
-          <EmptyState>Loading site settings…</EmptyState>
-        </Panel>
-      </div>
-    );
-  }
-
-  if (error && faqs.length === 0 && !banner.message) {
-    return (
-      <div>
-        <SectionHeader
-          eyebrow="03 / Site controls"
-          title="Banner & FAQs"
-          description="Control the public announcement banner and landing-page FAQ list."
-        />
-        <Panel className="mt-5">
-          <div className="p-4 text-center">
-            <p className="text-[13px] text-white/70">{error}</p>
-            <button
-              type="button"
-              onClick={fetchSettings}
-              className={`${BTN_SECONDARY} mt-3`}
-            >
-              Retry
-            </button>
-          </div>
-        </Panel>
-      </div>
-    );
+    void saveSettings(undefined, nextFaqs);
   }
 
   return (
@@ -235,11 +161,11 @@ export function SiteControlsSection() {
         {liveMessage}
       </p>
 
-      <SectionHeader
-        eyebrow="03 / Site controls"
-        title="Banner & FAQs"
-        description="Control the public announcement banner and landing-page FAQ list."
-      />
+      {error && (
+        <p className="mt-4 rounded-md border border-white/15 bg-white/[0.03] px-3 py-2 text-[12px] text-white/75">
+          {error}
+        </p>
+      )}
 
       <Panel className="mt-5 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
@@ -310,7 +236,10 @@ export function SiteControlsSection() {
               id="banner-message"
               value={banner.message}
               onChange={(event) =>
-                updateBannerField({ message: event.target.value })
+                setBanner((previous) => ({
+                  ...previous,
+                  message: event.target.value,
+                }))
               }
               placeholder="Meet HelpeX at CodeCon — booth 14."
               className={INPUT_CLASS}
@@ -322,7 +251,10 @@ export function SiteControlsSection() {
               id="banner-cta-label"
               value={banner.ctaLabel}
               onChange={(event) =>
-                updateBannerField({ ctaLabel: event.target.value })
+                setBanner((previous) => ({
+                  ...previous,
+                  ctaLabel: event.target.value,
+                }))
               }
               placeholder="Say hello"
               className={INPUT_CLASS}
@@ -334,7 +266,10 @@ export function SiteControlsSection() {
               id="banner-cta-href"
               value={banner.ctaHref}
               onChange={(event) =>
-                updateBannerField({ ctaHref: event.target.value })
+                setBanner((previous) => ({
+                  ...previous,
+                  ctaHref: event.target.value,
+                }))
               }
               placeholder="/contact/"
               className={INPUT_CLASS}
@@ -342,9 +277,17 @@ export function SiteControlsSection() {
           </Field>
         </div>
 
-        <p className="mt-3 text-[11px] text-white/35">
-          Banner starts inactive by default. Edits persist via the site API.
-        </p>
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
+          <p className="text-[11px] text-white/35">Edits are saved to the live site settings API.</p>
+          <button
+            type="button"
+            onClick={() => void saveSettings()}
+            className={BTN_PRIMARY}
+            disabled={loading}
+          >
+            Save banner
+          </button>
+        </div>
       </Panel>
 
       <Panel className="mt-5 overflow-hidden">
@@ -357,7 +300,7 @@ export function SiteControlsSection() {
               {faqs.length} {faqs.length === 1 ? "entry" : "entries"}
             </p>
           </div>
-          <button type="button" onClick={openNewFaq} className={SMALL_SECONDARY}>
+          <button type="button" onClick={openNewFaq} disabled={loading} className={SMALL_SECONDARY}>
             <Plus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Add FAQ
           </button>
@@ -423,7 +366,7 @@ export function SiteControlsSection() {
               </button>
               <button
                 type="button"
-                onClick={saveFaq}
+                onClick={() => void saveFaq()}
                 disabled={!faqForm.question.trim() || !faqForm.answer.trim()}
                 className={BTN_PRIMARY}
               >
@@ -433,7 +376,11 @@ export function SiteControlsSection() {
           </div>
         )}
 
-        {faqs.length === 0 ? (
+        {loading ? (
+          <Panel className="mt-5 p-5">
+            <p className="text-[13px] text-white/45">Loading FAQs…</p>
+          </Panel>
+        ) : faqs.length === 0 ? (
           <EmptyState>No FAQs yet. Add the first question.</EmptyState>
         ) : (
           <ul className="divide-y divide-white/10">

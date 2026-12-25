@@ -14,6 +14,7 @@ import {
   SectionHeader,
   TEXTAREA_CLASS,
 } from "@/components/admin-dashboard/ui";
+import { assetPath } from "@/lib/asset-path";
 
 type ReleaseChannel = "stable" | "beta";
 
@@ -31,7 +32,6 @@ interface ReleaseEntry {
   releasedAt: string;
   downloads: ReleaseDownloads;
   changelog: string;
-  createdAt: string;
 }
 
 interface ReleaseFormState {
@@ -127,22 +127,24 @@ export function ReleasesSection() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/releases", { cache: "no-store" });
+      const response = await fetch(assetPath("/api/admin/releases/"), {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
       if (!response.ok) {
-        const body = await response.json().catch(() => null);
-        throw new Error(body?.error ?? `Request failed (${response.status})`);
+        throw new Error("Could not load releases.");
       }
-      const data = await response.json();
-      setReleases(data.releases);
+      const data = (await response.json()) as { releases: ReleaseEntry[] };
+      setReleases(data.releases ?? []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load releases.");
+      setError(err instanceof Error ? err.message : "Network error while loading releases.");
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchReleases();
+    void fetchReleases();
   }, [fetchReleases]);
 
   function openNew() {
@@ -180,132 +182,66 @@ export function ReleasesSection() {
     if (form.linux.trim()) downloads.linux = form.linux.trim();
 
     const changelog = form.changelog.trim();
-    const releasedAt = new Date().toISOString().slice(0, 10);
+    const isNew = editingId === "new";
+    const payload = { version, channel: form.channel, published: form.published, releasedAt: new Date().toISOString().slice(0, 10), downloads, changelog };
 
+    setFormError("");
     try {
-      if (editingId === "new") {
-        const response = await fetch("/api/admin/releases", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ version, channel: form.channel, published: form.published, releasedAt, downloads, changelog }),
-        });
-        if (!response.ok) {
-          const body = await response.json().catch(() => null);
-          throw new Error(body?.error ?? "Create failed.");
-        }
-        const data = await response.json();
-        setReleases((previous) => [data.release, ...previous]);
-        setLiveMessage(`Release v${version} created as ${form.published ? "live" : "draft"}.`);
-      } else if (editingId) {
-        const response = await fetch("/api/admin/releases", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: editingId, version, channel: form.channel, published: form.published, downloads, changelog }),
-        });
-        if (!response.ok) {
-          const body = await response.json().catch(() => null);
-          throw new Error(body?.error ?? "Update failed.");
-        }
-        setReleases((previous) =>
-          previous.map((release) =>
-            release.id === editingId
-              ? { ...release, version, channel: form.channel, published: form.published, downloads, changelog }
-              : release,
-          ),
-        );
-        setLiveMessage(`Release v${version} saved.`);
+      const response = await fetch(assetPath("/api/admin/releases/"), {
+        method: isNew ? "POST" : "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify(isNew ? payload : { id: editingId, ...payload }),
+      });
+      if (!response.ok) {
+        throw new Error("Could not save release.");
       }
       setEditingId(null);
       setFormError("");
+      setLiveMessage(isNew ? `Release v${version} created.` : `Release v${version} saved.`);
+      void fetchReleases();
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Save failed.");
+      setFormError(err instanceof Error ? err.message : "Could not save the release.");
     }
   }
 
   async function togglePublished(release: ReleaseEntry) {
-    const nextPublished = !release.published;
     try {
-      const response = await fetch("/api/admin/releases", {
+      const response = await fetch(assetPath("/api/admin/releases/"), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: release.id, published: nextPublished }),
+        credentials: "same-origin",
+        body: JSON.stringify({ id: release.id, published: !release.published }),
       });
       if (!response.ok) {
-        const body = await response.json().catch(() => null);
-        throw new Error(body?.error ?? "Toggle failed.");
+        throw new Error("Could not update release.");
       }
-      setReleases((previous) =>
-        previous.map((entry) =>
-          entry.id === release.id ? { ...entry, published: nextPublished } : entry,
-        ),
-      );
-      setLiveMessage(
-        `Release v${release.version} moved to ${nextPublished ? "live" : "draft"}.`,
-      );
+      setLiveMessage(`Release v${release.version} moved to ${!release.published ? "live" : "draft"}.`);
+      void fetchReleases();
     } catch (err) {
-      setLiveMessage(`Error: ${err instanceof Error ? err.message : "Toggle failed."}`);
+      setError(err instanceof Error ? err.message : "Could not update release.");
     }
   }
 
   async function deleteRelease(release: ReleaseEntry) {
     try {
-      const response = await fetch(`/api/admin/releases?id=${encodeURIComponent(release.id)}`, {
+      const response = await fetch(assetPath("/api/admin/releases/?id=" + encodeURIComponent(release.id)), {
         method: "DELETE",
+        credentials: "same-origin",
       });
       if (!response.ok) {
-        const body = await response.json().catch(() => null);
-        throw new Error(body?.error ?? "Delete failed.");
+        throw new Error("Could not delete release.");
       }
-      setReleases((previous) =>
-        previous.filter((entry) => entry.id !== release.id),
-      );
       if (editingId === release.id) {
         setEditingId(null);
       }
       setConfirmDeleteId(null);
       setLiveMessage(`Release v${release.version} deleted.`);
+      void fetchReleases();
     } catch (err) {
-      setLiveMessage(`Error: ${err instanceof Error ? err.message : "Delete failed."}`);
+      setError(err instanceof Error ? err.message : "Could not delete release.");
     }
   }
-
-  const renderLoading = () => (
-    <div>
-      <SectionHeader
-        eyebrow="02 / Releases & changelog"
-        title="Release entries"
-        description="Create, edit, and publish builds without redeploying."
-      />
-      <Panel className="mt-5">
-        <EmptyState>Loading releases…</EmptyState>
-      </Panel>
-    </div>
-  );
-
-  const renderError = () => (
-    <div>
-      <SectionHeader
-        eyebrow="02 / Releases & changelog"
-        title="Release entries"
-        description="Create, edit, and publish builds without redeploying."
-      />
-      <Panel className="mt-5">
-        <div className="p-4 text-center">
-          <p className="text-[13px] text-white/70">{error}</p>
-          <button
-            type="button"
-            onClick={fetchReleases}
-            className={`${BTN_SECONDARY} mt-3`}
-          >
-            Retry
-          </button>
-        </div>
-      </Panel>
-    </div>
-  );
-
-  if (loading && releases.length === 0) return renderLoading();
-  if (error && releases.length === 0) return renderError();
 
   return (
     <div>
@@ -316,13 +252,19 @@ export function ReleasesSection() {
       <SectionHeader
         eyebrow="02 / Releases & changelog"
         title="Release entries"
-        description="Create, edit, and publish builds without redeploying. New entries save as drafts (beta by default) until you mark them live."
+        description="Create, edit, and publish builds without redeploying. Entries are saved to the live releases API."
       >
-        <button type="button" onClick={openNew} className={BTN_PRIMARY}>
+        <button type="button" onClick={openNew} disabled={loading} className={BTN_PRIMARY}>
           <Plus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
           New release
         </button>
       </SectionHeader>
+
+      {error && (
+        <p className="mt-4 rounded-md border border-white/15 bg-white/[0.03] px-3 py-2 text-[12px] text-white/75">
+          {error}
+        </p>
+      )}
 
       {editingId !== null && (
         <Panel className="mt-5 p-4 sm:p-5">
@@ -474,9 +416,7 @@ export function ReleasesSection() {
           )}
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-            <p className="text-[11px] text-white/35">
-              Changes are persisted via the releases API.
-            </p>
+            <p className="text-[11px] text-white/35">Saved to the live releases API.</p>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -501,119 +441,121 @@ export function ReleasesSection() {
         </Panel>
       )}
 
-      <Panel className="mt-5 divide-y divide-white/10 overflow-hidden">
-        {releases.length === 0 ? (
-          <EmptyState>No releases yet. Create the first draft.</EmptyState>
-        ) : (
-          releases.map((release) => {
-            const downloadLinks = [
-              { label: "Windows", href: release.downloads.windows },
-              { label: "macOS", href: release.downloads.macos },
-              { label: "Linux", href: release.downloads.linux },
-            ].filter((item) => item.href);
+      {loading ? (
+        <Panel className="mt-5 p-5">
+          <p className="text-[13px] text-white/45">Loading releases…</p>
+        </Panel>
+      ) : (
+        <Panel className="mt-5 divide-y divide-white/10 overflow-hidden">
+          {releases.length === 0 ? (
+            <EmptyState>No releases yet. Create the first draft.</EmptyState>
+          ) : (
+            releases.map((release) => {
+              const downloadLinks = [
+                { label: "Windows", href: release.downloads.windows },
+                { label: "macOS", href: release.downloads.macos },
+                { label: "Linux", href: release.downloads.linux },
+              ].filter((item) => item.href);
 
-            return (
-              <div key={release.id} className="p-4 sm:p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-display text-lg font-medium tracking-[-0.02em] text-white">
-                        v{release.version}
-                      </h2>
-                      <Badge tone={release.channel === "stable" ? "solid" : "outline"}>
-                        {release.channel}
-                      </Badge>
-                      <Badge tone={release.published ? "outline" : "dim"}>
-                        {release.published ? "Live" : "Draft"}
-                      </Badge>
-                      <span className="font-mono text-[11px] text-white/35">
-                        {release.releasedAt}
-                      </span>
+              return (
+                <div key={release.id} className="p-4 sm:p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="font-display text-lg font-medium tracking-[-0.02em] text-white">
+                          v{release.version}
+                        </h2>
+                        <Badge tone={release.channel === "stable" ? "solid" : "outline"}>
+                          {release.channel}
+                        </Badge>
+                        <Badge tone={release.published ? "outline" : "dim"}>
+                          {release.published ? "Live" : "Draft"}
+                        </Badge>
+                        <span className="font-mono text-[11px] text-white/35">
+                          {release.releasedAt}
+                        </span>
+                      </div>
+
+                      {downloadLinks.length > 0 ? (
+                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                          {downloadLinks.map((link) => (
+                            <a
+                              key={link.label}
+                              href={link.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-mono text-[11px] text-white/55 underline decoration-white/20 underline-offset-2 transition-colors duration-150 hover:text-white"
+                            >
+                              {link.label}
+                              <ExternalLink className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                            </a>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="mt-2 font-mono text-[11px] text-white/25">
+                          No download links yet
+                        </p>
+                      )}
+
+                      <p className="mt-2 line-clamp-2 max-w-2xl text-[12px] leading-relaxed whitespace-pre-line text-white/40">
+                        {release.changelog || "No changelog yet."}
+                      </p>
                     </div>
 
-                    {downloadLinks.length > 0 ? (
-                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-                        {downloadLinks.map((link) => (
-                          <a
-                            key={link.label}
-                            href={link.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-mono text-[11px] text-white/55 underline decoration-white/20 underline-offset-2 transition-colors duration-150 hover:text-white"
-                          >
-                            {link.label}
-                            <ExternalLink
-                              className="h-3 w-3"
-                              strokeWidth={1.75}
-                              aria-hidden="true"
-                            />
-                          </a>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="mt-2 font-mono text-[11px] text-white/25">
-                        No download links yet
-                      </p>
-                    )}
-
-                    <p className="mt-2 line-clamp-2 max-w-2xl text-[12px] leading-relaxed whitespace-pre-line text-white/40">
-                      {release.changelog || "No changelog yet."}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-end gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => togglePublished(release)}
-                      className={release.published ? SMALL_SECONDARY : SMALL_PRIMARY}
-                    >
-                      {release.published ? "Move to draft" : "Go live"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openEdit(release)}
-                      aria-label={`Edit release ${release.version}`}
-                      className={BTN_GHOST}
-                    >
-                      <Pencil className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
-                      Edit
-                    </button>
-
-                    {confirmDeleteId === release.id ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => deleteRelease(release)}
-                          className="inline-flex h-7 items-center rounded-md border border-white/50 px-2.5 text-[12px] font-medium text-white transition-colors duration-150 hover:bg-white hover:text-black"
-                        >
-                          Confirm delete
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          className={BTN_GHOST}
-                        >
-                          Cancel
-                        </button>
-                      </>
-                    ) : (
+                    <div className="flex flex-wrap items-center justify-end gap-1.5">
                       <button
                         type="button"
-                        onClick={() => setConfirmDeleteId(release.id)}
-                        aria-label={`Delete release ${release.version}`}
+                        onClick={() => togglePublished(release)}
+                        className={release.published ? SMALL_SECONDARY : SMALL_PRIMARY}
+                      >
+                        {release.published ? "Move to draft" : "Go live"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEdit(release)}
+                        aria-label={`Edit release ${release.version}`}
                         className={BTN_GHOST}
                       >
-                        <Trash2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
-                        Delete
+                        <Pencil className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                        Edit
                       </button>
-                    )}
+
+                      {confirmDeleteId === release.id ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => deleteRelease(release)}
+                            className="inline-flex h-7 items-center rounded-md border border-white/50 px-2.5 text-[12px] font-medium text-white transition-colors duration-150 hover:bg-white hover:text-black"
+                          >
+                            Confirm delete
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className={BTN_GHOST}
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(release.id)}
+                          aria-label={`Delete release ${release.version}`}
+                          className={BTN_GHOST}
+                        >
+                          <Trash2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                          Delete
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })
-        )}
-      </Panel>
+              );
+            })
+          )}
+        </Panel>
+      )}
     </div>
   );
 }
