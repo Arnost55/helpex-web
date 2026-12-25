@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ScrollReveal } from "@/components/scroll-reveal";
 import { DocNav, type DocNavItem } from "@/components/subpages/doc-nav";
 
 export function DocLayout({
@@ -9,10 +10,10 @@ export function DocLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-14">
+    <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-16">
       <DocNav items={items} />
-      <div className="min-w-0 max-w-3xl">
-        <div className="space-y-16">{children}</div>
+      <div className="min-w-0 max-w-4xl">
+        <div className="space-y-20">{children}</div>
       </div>
     </div>
   );
@@ -36,18 +37,22 @@ export function DocSection({
   return (
     <section
       id={id}
-      className={`scroll-mt-24 border-t border-hx-border pt-8 first:border-t-0 first:pt-0 ${className}`}
+      className={`scroll-mt-24 border-t border-hx-border pt-10 first:border-t-0 first:pt-0 ${className}`}
     >
-      <p className="font-mono text-xs text-hx-muted">{label}</p>
-      <h2 className="mt-2 font-display text-2xl font-semibold leading-tight text-hx-ink sm:text-[32px]">
-        {title}
-      </h2>
-      {intro && (
-        <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-hx-muted">
-          {intro}
+      <ScrollReveal>
+        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-hx-muted">
+          {label}
         </p>
-      )}
-      <div className="mt-6 space-y-6">{children}</div>
+        <h2 className="mt-2.5 font-display text-2xl font-medium leading-[1.12] tracking-[-0.028em] text-hx-ink sm:text-[34px]">
+          {title}
+        </h2>
+        {intro && (
+          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-hx-ink-secondary">
+            {intro}
+          </p>
+        )}
+        <div className="mt-7 space-y-6">{children}</div>
+      </ScrollReveal>
     </section>
   );
 }

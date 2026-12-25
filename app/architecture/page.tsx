@@ -22,37 +22,37 @@ const DATA_FLOW_STEPS = [
   { id: "01", label: "Person", sub: "Intent", highlight: false },
   { id: "02", label: "Core", sub: "Reasoning", highlight: false },
   { id: "03", label: "Guard", sub: "Policy gate", highlight: true },
-  { id: "04", label: "Integrations", sub: "MCP & tools", highlight: false },
+  { id: "04", label: "Integrations", sub: "Tools & connectors", highlight: false },
   { id: "05", label: "Local hardware", sub: "Sensors & NVR", highlight: false },
 ] as const;
 
 const HARDWARE_SPECS = [
   {
-    id: "frigate",
-    name: "Frigate NVR",
+    id: "surveillance",
+    name: "Surveillance systems",
     tags: ["Event stream", "Snapshots"],
     status: "Read · default",
     statusClass: "text-hx-green",
     dotClass: "bg-hx-green",
     summary:
-      "Local event stream and snapshots with read-only defaults and selective escalation.",
+      "Full surveillance system support: local event streams and snapshots with read-only defaults and selective escalation.",
     note: "Lightweight detection runs first so routine frames are not forwarded to a vision model.",
   },
   {
-    id: "onvif",
-    name: "ONVIF cameras",
-    tags: ["Local subnet", "No cloud relay"],
+    id: "cameras",
+    name: "IP cameras",
+    tags: ["Local network", "No cloud relay"],
     status: "Untrusted input",
     statusClass: "text-hx-amber",
     dotClass: "bg-hx-amber",
     summary:
-      "Local subnet discovery only. Discovery output stays untrusted until an operator confirms it and supplies credentials.",
+      "Local network discovery only. Discovery output stays untrusted until an operator confirms it and supplies credentials.",
     note: "No cloud relay is required and discovery itself makes no authenticated HTTP calls.",
   },
   {
-    id: "jablotron",
-    name: "Jablotron JA-100",
-    tags: ["Perimeter", "Alarm panel"],
+    id: "alarm-panels",
+    name: "Alarm panels",
+    tags: ["Perimeter", "Alarm control"],
     status: "Read · sensitive",
     statusClass: "text-hx-rust",
     dotClass: "bg-hx-rust",
@@ -80,7 +80,7 @@ const ROLE_ROWS = [
   {
     index: "03",
     component: "Integrations",
-    responsibility: "MCP lifecycle and tool invocation behind policy checks.",
+    responsibility: "Tool lifecycle and tool invocation behind policy checks.",
     status: "In codebase",
     active: true,
   },
@@ -147,32 +147,35 @@ export default function ArchitecturePage() {
         >
           <ol
             aria-label="Request and authorization flow"
-            className="border-t border-hx-border"
+            className="hx-panel grid grid-cols-1 divide-y divide-hx-border overflow-hidden rounded-2xl md:grid-cols-5 md:divide-x md:divide-y-0"
           >
             {DATA_FLOW_STEPS.map((step) => (
               <li
                 key={step.id}
                 className={[
-                  "grid grid-cols-1 gap-x-6 gap-y-1 border-b border-b-hx-border border-l-2 py-4 pl-4",
-                  "sm:grid-cols-[56px_minmax(0,180px)_minmax(0,1fr)] sm:items-baseline",
+                  "flex flex-col justify-between gap-4 p-4 sm:p-5",
                   step.highlight
-                    ? "border-l-hx-amber bg-hx-surface"
-                    : "border-l-transparent",
+                    ? "bg-hx-amber-soft/60 shadow-[inset_3px_0_0_var(--color-hx-amber)] md:shadow-[inset_0_3px_0_var(--color-hx-amber)]"
+                    : "bg-hx-surface",
                 ].join(" ")}
               >
                 <span
                   className={
                     step.highlight
-                      ? "font-mono text-xs text-hx-amber"
-                      : "font-mono text-xs text-hx-muted"
+                      ? "font-mono text-xs tabular-nums text-hx-amber"
+                      : "font-mono text-xs tabular-nums text-hx-muted"
                   }
                 >
                   {step.id}
                 </span>
-                <span className="font-display text-[15px] font-semibold text-hx-ink">
-                  {step.label}
-                </span>
-                <span className="text-sm text-hx-muted">{step.sub}</span>
+                <div>
+                  <span className="block font-display text-[15px] font-medium text-hx-ink">
+                    {step.label}
+                  </span>
+                  <span className="mt-1 block text-xs text-hx-ink-secondary">
+                    {step.sub}
+                  </span>
+                </div>
               </li>
             ))}
           </ol>
@@ -184,39 +187,46 @@ export default function ArchitecturePage() {
           title="Local sensors, explicit authority"
           intro="Reference boundaries for local cameras, NVR streams, and home-security hardware. Compatibility depends on deployment configuration."
         >
-          <div className="divide-y divide-hx-border border-y border-hx-border">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {HARDWARE_SPECS.map((spec) => (
-              <article key={spec.id} className="py-6">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-                  <h3 className="font-display text-lg font-semibold leading-snug text-hx-ink">
+              <article
+                key={spec.id}
+                className="hx-panel hx-hover-lift flex flex-col justify-between rounded-2xl p-5 sm:p-6"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 font-mono text-[11px] ${spec.statusClass}`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${spec.dotClass}`}
+                        aria-hidden="true"
+                      />
+                      {spec.status}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-4 font-display text-lg font-medium leading-snug tracking-[-0.015em] text-hx-ink">
                     {spec.name}
                   </h3>
-                  <span
-                    className={`inline-flex items-center gap-2 text-xs ${spec.statusClass}`}
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${spec.dotClass}`}
-                      aria-hidden="true"
-                    />
-                    {spec.status}
-                  </span>
+
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {spec.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-md border border-hx-border bg-hx-surface-subtle px-2 py-0.5 font-mono text-[11px] text-hx-ink-secondary"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  <p className="mt-4 text-sm leading-relaxed text-hx-ink-secondary">
+                    {spec.summary}
+                  </p>
                 </div>
 
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {spec.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-md border border-hx-border px-2 py-0.5 font-mono text-xs text-hx-muted"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                <p className="mt-3 text-sm leading-relaxed text-hx-ink">
-                  {spec.summary}
-                </p>
-                <p className="mt-2 text-xs leading-relaxed text-hx-muted">
+                <p className="mt-5 border-t border-hx-border pt-3.5 text-xs leading-relaxed text-hx-muted">
                   {spec.note}
                 </p>
               </article>
@@ -229,7 +239,7 @@ export default function ArchitecturePage() {
           label="Separation of concerns"
           title="Different jobs, different authority"
         >
-          <p className="max-w-2xl text-sm leading-relaxed text-hx-muted">
+          <p className="max-w-2xl text-sm leading-relaxed text-hx-ink-secondary">
             The project’s architecture principle is simple:{" "}
             <strong className="font-medium text-hx-ink">
               Core decides. Guard authorizes. Integrations connects.
@@ -237,35 +247,39 @@ export default function ArchitecturePage() {
             Each boundary should have a clear responsibility.
           </p>
 
-          <div className="border-t border-hx-border">
-            <div className="hidden grid-cols-[minmax(0,150px)_minmax(0,1fr)_auto] gap-x-6 border-b border-hx-border pb-2 md:grid">
-              <span className="font-mono text-xs text-hx-muted">Component</span>
-              <span className="font-mono text-xs text-hx-muted">
+          <div className="hx-panel overflow-hidden rounded-2xl">
+            <div className="hidden grid-cols-[minmax(0,170px)_minmax(0,1fr)_auto] gap-x-6 border-b border-hx-border bg-hx-surface-subtle px-5 py-3 md:grid">
+              <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-hx-muted">
+                Component
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-hx-muted">
                 Responsibility
               </span>
-              <span className="font-mono text-xs text-hx-muted">Status</span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-hx-muted">
+                Status
+              </span>
             </div>
 
             <ul className="divide-y divide-hx-border">
               {ROLE_ROWS.map((row) => (
                 <li
                   key={row.index}
-                  className="grid grid-cols-1 gap-y-1.5 py-4 md:grid-cols-[minmax(0,150px)_minmax(0,1fr)_auto] md:items-baseline md:gap-x-6"
+                  className="grid grid-cols-1 gap-y-2 px-5 py-4 transition-colors duration-150 hover:bg-hx-surface-hover/60 md:grid-cols-[minmax(0,170px)_minmax(0,1fr)_auto] md:items-baseline md:gap-x-6"
                 >
                   <div className="flex items-baseline gap-2.5">
-                    <span className="font-mono text-xs text-hx-muted">
+                    <span className="font-mono text-xs tabular-nums text-hx-muted">
                       {row.index}
                     </span>
-                    <h3 className="font-display text-[15px] font-semibold text-hx-ink">
+                    <h3 className="font-display text-[15px] font-medium text-hx-ink">
                       {row.component}
                     </h3>
                   </div>
 
-                  <p className="text-sm leading-relaxed text-hx-muted">
+                  <p className="text-sm leading-relaxed text-hx-ink-secondary">
                     {row.responsibility}
                   </p>
 
-                  <span className="inline-flex items-center gap-1.5 text-xs text-hx-muted">
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-xs text-hx-muted">
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
                         row.active ? "bg-hx-green" : "bg-hx-border-strong"
@@ -285,7 +299,7 @@ export default function ArchitecturePage() {
           label="What this map does not claim"
           title="An illustrative model, not a service guarantee"
         >
-          <p className="max-w-2xl text-sm leading-relaxed text-hx-muted">
+          <p className="max-w-2xl text-sm leading-relaxed text-hx-ink-secondary">
             It is not a live network diagram, service-level guarantee, or
             inventory of connected systems. HelpeX is in private alpha, and
             implementation is continuing across its repositories.
@@ -303,17 +317,26 @@ export default function ArchitecturePage() {
       </DocLayout>
 
       <section className="border-t border-hx-border">
-        <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
-          <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-            <h2 className="font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-hx-ink sm:text-[32px]">
-              Extend the system with care.
-            </h2>
+        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-white/[0.08] bg-[#141416] p-8 text-[#f4f3ef] sm:flex-row sm:items-center sm:p-12">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.1em] text-white/55">
+                Next step
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-medium leading-tight tracking-[-0.025em] text-[#f4f3ef] sm:text-[32px]">
+                Extend the system with care.
+              </h2>
+            </div>
             <Link
               href="/developers/"
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-hx-amber px-5 text-sm font-medium text-hx-bg shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] transition-[background-color,scale] duration-150 ease-out hover:bg-hx-amber-hover active:scale-[0.97]"
+              className="hx-btn-light group inline-flex h-11 shrink-0 items-center justify-center gap-2 px-5 text-sm font-medium active:scale-[0.98]"
             >
               Developer docs
-              <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
             </Link>
           </div>
         </div>

@@ -34,7 +34,7 @@ const COMPONENTS = [
   {
     key: "tools",
     label: "Connected tools",
-    sub: "MCP and services",
+    sub: "Tools and services",
     icon: Plug,
     description:
       "Integrations expose capabilities to the agent. Availability and scope depend on the user’s own setup.",
@@ -51,18 +51,21 @@ const COMPONENTS = [
 
 export function ArchitectureMap() {
   const [active, setActive] = useState<string>("guard");
-  const selected =
-    COMPONENTS.find((item) => item.key === active) ?? COMPONENTS[2];
+  const activeIndex = Math.max(
+    0,
+    COMPONENTS.findIndex((item) => item.key === active)
+  );
+  const selected = COMPONENTS[activeIndex] ?? COMPONENTS[2];
   const SelectedIcon = selected.icon;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-hx-border bg-hx-surface">
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+    <div className="hx-panel overflow-hidden rounded-3xl">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
         <div
           role="tablist"
           aria-label="Architecture components"
           aria-orientation="vertical"
-          className="divide-y divide-hx-border border-b border-hx-border lg:border-b-0 lg:border-r"
+          className="divide-y divide-hx-border border-b border-hx-border bg-hx-surface-subtle lg:border-b-0 lg:border-r"
         >
           {COMPONENTS.map((item, index) => {
             const isActive = item.key === active;
@@ -92,27 +95,33 @@ export function ArchitectureMap() {
                   document.getElementById(`map-tab-${key}`)?.focus();
                 }}
                 className={[
-                  "flex w-full items-center gap-3 px-4 py-4 text-left transition-colors duration-150 ease-out sm:px-5",
+                  "flex w-full items-center gap-3.5 px-4 py-4 text-left transition-colors duration-150 ease-out sm:px-5",
+                  FOCUS_RING,
                   isActive
-                    ? "bg-hx-surface-hover text-hx-ink shadow-[inset_2px_0_0_var(--color-hx-amber)]"
+                    ? "bg-hx-surface text-hx-ink shadow-[inset_3px_0_0_var(--color-hx-amber)]"
                     : "text-hx-muted hover:bg-hx-surface-hover hover:text-hx-ink",
                 ].join(" ")}
               >
-                <span className="w-5 shrink-0 font-mono text-xs text-hx-muted">
+                <span
+                  className={[
+                    "w-5 shrink-0 font-mono text-xs tabular-nums",
+                    isActive ? "text-hx-amber" : "text-hx-muted",
+                  ].join(" ")}
+                >
                   0{index + 1}
                 </span>
                 <span
                   className={[
-                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border",
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors duration-150",
                     isActive
-                      ? "border-hx-border-hover bg-hx-bg text-hx-amber"
-                      : "border-hx-border bg-hx-bg text-hx-muted",
+                      ? "border-hx-amber/25 bg-hx-amber-soft text-hx-amber"
+                      : "border-hx-border bg-hx-surface text-hx-muted",
                   ].join(" ")}
                 >
-                  <ItemIcon className="h-4 w-4" aria-hidden="true" />
+                  <ItemIcon className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-sm font-semibold text-hx-ink">
+                  <span className="block font-display text-sm font-medium text-hx-ink">
                     {item.label}
                   </span>
                   <span className="block text-xs text-hx-muted">
@@ -135,24 +144,29 @@ export function ArchitectureMap() {
           id="map-detail"
           role="tabpanel"
           aria-labelledby={`map-tab-${active}`}
-          className="flex min-h-[260px] flex-col justify-between p-6 sm:p-8"
+          className="flex min-h-[290px] flex-col justify-between bg-hx-surface p-6 sm:p-8"
         >
-          <div>
-            <p className="font-mono text-xs text-hx-muted">
-              Component 0{COMPONENTS.findIndex((item) => item.key === active) + 1} / 05
-            </p>
-            <div className="mt-5 flex h-11 w-11 items-center justify-center rounded-xl border border-hx-border-hover bg-hx-bg text-hx-amber">
-              <SelectedIcon className="h-5 w-5" aria-hidden="true" />
+          <div key={active} className="hx-enter-soft">
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-mono text-xs tracking-wide text-hx-muted tabular-nums">
+                Component 0{activeIndex + 1} / 05
+              </p>
+              <span className="rounded-full border border-hx-border bg-hx-surface-subtle px-2.5 py-0.5 font-mono text-[11px] text-hx-ink-secondary">
+                {selected.sub}
+              </span>
             </div>
-            <h3 className="mt-4 font-display text-2xl font-semibold tracking-tight text-hx-ink">
+            <div className="mt-7 flex h-12 w-12 items-center justify-center rounded-2xl border border-hx-amber/20 bg-hx-amber-soft text-hx-amber">
+              <SelectedIcon className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
+            </div>
+            <h3 className="mt-5 font-display text-2xl font-medium tracking-[-0.025em] text-hx-ink sm:text-[28px]">
               {selected.label}
             </h3>
-            <p className="mt-2.5 text-sm leading-relaxed text-hx-muted">
+            <p className="mt-3 max-w-[46ch] text-[15px] leading-relaxed text-hx-ink-secondary">
               {selected.description}
             </p>
           </div>
 
-          <div className="mt-6 flex items-center gap-2 border-t border-hx-border pt-4 font-mono text-xs text-hx-muted">
+          <div className="mt-8 flex items-center gap-2 border-t border-hx-border pt-4 font-mono text-xs text-hx-muted">
             <span
               className="h-1.5 w-1.5 rounded-full bg-hx-amber"
               aria-hidden="true"
@@ -162,7 +176,7 @@ export function ArchitectureMap() {
         </div>
       </div>
 
-      <p className="border-t border-hx-border px-4 py-3 font-mono text-xs text-hx-muted sm:px-5">
+      <p className="border-t border-hx-border bg-hx-surface-subtle px-4 py-3 font-mono text-xs text-hx-muted sm:px-6">
         Architecture concept. Not a live network diagram or deployment claim.
       </p>
     </div>

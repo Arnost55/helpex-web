@@ -1,14 +1,19 @@
 # Deployment handoff — helpex.dev and GitHub Pages
 
+> **Status update 2026-12-24:** the site now includes server API routes (`/api/contact`, `/api/waitlist`, `/api/admin/*`) backed by SQLite via `node:sqlite`. These require a Node.js deployment with a persistent disk (`npm run build && npm start`) and cannot run on a pure static export or GitHub Pages. Set `RESEND_API_KEY` for contact delivery, `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` (both required, with a long random session secret) for the `/admin` panel, and `WAITLIST_DB_PATH` to a persistent writable path.
+
+> **Status update 2026-12-25:** public pages now read admin-managed content — banner (`/api/site/banner`), FAQs (`/api/site/faqs`), published releases (`/api/site/releases`) — and `POST /api/contact` persists submissions to the admin inbox. The static-export pipeline (`verify-export.mjs`, `out/`, GitHub Pages workflow) is superseded and no longer describes how this site builds; the production host decision is open (audit item DEC-3).
+
 > **Status update 2026-12-06 (ARN-48):** the GitHub Pages workflow
 > described below (`.github/workflows/deploy-pages.yml`) is present in
 > the repository and builds `out/` on pushes to `main`. Whether the
 > workflow is enabled/published on GitHub, and which host serves
 > `helpex.dev` in production, cannot be verified from the local checkout
-> and remains unconfirmed. `public/_headers` serves as the base template
-> (`script-src 'self'; style-src 'self'`), and `npm run build` runs
-> `scripts/apply-csp-hashes.mjs` to generate `out/_headers` with exact
-> per-route SHA-256 hashes (no `'unsafe-inline'`). GitHub Pages still
+> and remains unconfirmed. **Outdated as of 2026-12-25:** `npm run build` is
+> plain `next build` (`scripts/apply-csp-hashes.mjs` is **not** invoked by
+> any npm script), and the `out/_headers` + `verify-export.mjs` flow belongs
+> to the superseded static path. `public/_headers` served as the base template
+> (`script-src 'self'; style-src 'self'`). GitHub Pages still
 > ignores `_headers`, so the header caveat below stands.
 
 ## GitHub Pages
@@ -23,7 +28,7 @@ GitHub Pages does not apply the `_headers` file as response-header configuration
 
 ## Alternative: Cloudflare Pages
 
-This site is a Next.js static export. Cloudflare Pages is a compatible target; the build output is `out/` and `npm run build` generates `out/_headers` from `public/_headers` with per-route CSP SHA-256 hashes (using Cloudflare Pages `! Content-Security-Policy` detach rules to stay under the 2,000-byte per-line header limit while keeping `script-src` free of `'unsafe-inline'`). Note that Next.js's built-in `404.html` includes inline styles/scripts scoped to `/404.html`, `/404/`, and `/_not-found/`; when Cloudflare serves `404.html` for an arbitrary unknown URL, the fallback `/*` rule applies instead.
+**Superseded for the live feature set (2026-12-25)** — a pure static export runs only the marketing pages and drops all server API routes (waitlist, admin, contact, analytics), so it cannot host the current site. If a static marketing mirror without `/admin` is desired, the historical flow was: build output `out/`... the `out/_headers` + per-route CSP hashes applied to the fallback `/*` rule (Cloudflare detach rules `! Content-Security-Policy`). Treat host selection as an open deployment decision (audit item DEC-3); Do not use `out/` before a fresh `next build` with the Node-server pipeline.
 
 1. Connect the website source to a Cloudflare Pages project, or upload the `out/` directory using Direct Upload.
 2. For a Git-connected build, use `npm run build` and output directory `out`.
@@ -34,9 +39,9 @@ This site is a Next.js static export. Cloudflare Pages is a compatible target; t
 
 ## Runtime and data
 
-- No server functions, database, runtime secrets, or environment variables are required.
-- Contact is a `mailto:` flow to `spolupraca.arnost@helpex.dev`; nothing is sent by the site itself.
-- The interactive product views are local simulations and do not reach HelpeX services.
+- **Server required (2026-12-25):** the site runs on a Node.js server with a persistent disk — SQLite stores (waitlist, releases, site settings, team, inbox, site events) under `WAITLIST_DB_PATH` (default `data/waitlist.sqlite3`), plus `/api` route handlers for waitlist, contact, analytics, admin, and public `/api/site/*` reads. Static hosting (GitHub Pages / pure Cloudflare Pages export) cannot run these routes.
+- Contact is a validation + rate-limited `POST /api/contact` that persists to the admin inbox (`inbox_items`) and delivers via Resend (`RESEND_API_KEY`); the direct `mailto:` address is shown as a fallback when delivery is not configured.
+- The interactive product views are local simulations and do not reach HelpeX services. Admin-authored banner/FAQ/release content surfaces through the public `/api/site/*` routes.
 
 ## Preview and publication
 
