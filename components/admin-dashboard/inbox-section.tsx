@@ -1,12 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, ChevronDown, Mail, RotateCcw } from "lucide-react";
-import {
-  MOCK_INBOX,
-  type InboxItem,
-  type InboxKind,
-} from "@/lib/admin-mock-data";
 import {
   Badge,
   BTN_GHOST,
@@ -19,6 +14,24 @@ import {
   formatShortDate,
 } from "@/components/admin-dashboard/ui";
 
+type InboxKind = "contact" | "bug";
+
+interface InboxItem {
+  id: string;
+  kind: InboxKind;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  source: string;
+  createdAt: string;
+  resolved: boolean;
+}
+
+interface InboxApiResponse {
+  items: InboxItem[];
+}
+
 type InboxScope = "open" | "resolved" | "all";
 
 const SMALL_PRIMARY = `${BTN_PRIMARY} !h-7 !px-2.5 !text-[12px]`;
@@ -29,13 +42,35 @@ const TAB_INACTIVE =
   "inline-flex h-8 items-center gap-1.5 rounded-full border border-white/15 px-3 text-[12px] font-medium text-white/60 transition-colors duration-150 ease-out hover:border-white/30 hover:text-white";
 
 export function InboxSection() {
-  const [items, setItems] = useState<InboxItem[]>(() =>
-    MOCK_INBOX.map((item) => ({ ...item })),
-  );
+  const [items, setItems] = useState<InboxItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [scope, setScope] = useState<InboxScope>("open");
   const [kindFilter, setKindFilter] = useState<"all" | InboxKind>("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [liveMessage, setLiveMessage] = useState("");
+
+  const fetchItems = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/inbox", { cache: "no-store" });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.error ?? `Request failed (${response.status})`);
+      }
+      const data: InboxApiResponse = await response.json();
+      setItems(data.items);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load inbox.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchItems();
+  }, [fetchItems]);
 
   const counts = useMemo(() => {
     const resolved = items.filter((item) => item.resolved).length;
@@ -57,8 +92,10 @@ export function InboxSection() {
     });
   }, [items, scope, kindFilter]);
 
-  function toggleResolved(item: InboxItem) {
+  async function toggleResolved(item: InboxItem) {
     const nextResolved = !item.resolved;
+
+    // Optimistic update
     setItems((previous) =>
       previous.map((entry) =>
         entry.id === item.id ? { ...entry, resolved: nextResolved } : entry,
@@ -72,6 +109,20 @@ export function InboxSection() {
         nextResolved ? "marked resolved." : "reopened."
       }`,
     );
+
+    // Persist
+    try {
+      const response = await fetch("/api/admin/inbox", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: item.id, resolved: nextResolved }),
+      });
+      if (!response.ok) {
+        throw new Error("Failed to persist.");
+      }
+    } catch {
+      setLiveMessage("Status updated locally; failed to persist to server.");
+    }
   }
 
   const scopeTabs: Array<{ key: InboxScope; label: string; count: number }> = [
@@ -79,6 +130,45 @@ export function InboxSection() {
     { key: "resolved", label: "Resolved", count: counts.resolved },
     { key: "all", label: "All", count: counts.all },
   ];
+
+  if (loading && items.length === 0) {
+    return (
+      <div>
+        <SectionHeader
+          eyebrow="06 / Contact & bug inbox"
+          title="Triage inbox"
+          description="Contact-form messages and bug reports."
+        />
+        <Panel className="mt-5">
+          <EmptyState>Loading inbox…</EmptyState>
+        </Panel>
+      </div>
+    );
+  }
+
+  if (error && items.length === 0) {
+    return (
+      <div>
+        <SectionHeader
+          eyebrow="06 / Contact & bug inbox"
+          title="Triage inbox"
+          description="Contact-form messages and bug reports."
+        />
+        <Panel className="mt-5">
+          <div className="p-4 text-center">
+            <p className="text-[13px] text-white/70">{error}</p>
+            <button
+              type="button"
+              onClick={fetchItems}
+              className={`${BTN_SECONDARY} mt-3`}
+            >
+              Retry
+            </button>
+          </div>
+        </Panel>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -89,7 +179,7 @@ export function InboxSection() {
       <SectionHeader
         eyebrow="06 / Contact & bug inbox"
         title="Triage inbox"
-        description="Contact-form messages and bug reports. Expand to read the full body, then mark resolved in one click. Mock data — local state only."
+        description="Contact-form messages and bug reports stored in the inbox store."
       />
 
       <Panel className="mt-5 overflow-hidden">

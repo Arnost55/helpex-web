@@ -1,13 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
-import {
-  MOCK_RELEASES,
-  type ReleaseChannel,
-  type ReleaseDownloads,
-  type ReleaseEntry,
-} from "@/lib/admin-mock-data";
 import {
   Badge,
   BTN_GHOST,
@@ -20,6 +14,25 @@ import {
   SectionHeader,
   TEXTAREA_CLASS,
 } from "@/components/admin-dashboard/ui";
+
+type ReleaseChannel = "stable" | "beta";
+
+interface ReleaseDownloads {
+  windows?: string;
+  macos?: string;
+  linux?: string;
+}
+
+interface ReleaseEntry {
+  id: string;
+  version: string;
+  channel: ReleaseChannel;
+  published: boolean;
+  releasedAt: string;
+  downloads: ReleaseDownloads;
+  changelog: string;
+  createdAt: string;
+}
 
 interface ReleaseFormState {
   version: string;
@@ -101,17 +114,36 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
 }
 
 export function ReleasesSection() {
-  const [releases, setReleases] = useState<ReleaseEntry[]>(() =>
-    MOCK_RELEASES.map((release) => ({
-      ...release,
-      downloads: { ...release.downloads },
-    })),
-  );
+  const [releases, setReleases] = useState<ReleaseEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [editingId, setEditingId] = useState<string | "new" | null>(null);
   const [form, setForm] = useState<ReleaseFormState>(EMPTY_FORM);
   const [formError, setFormError] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [liveMessage, setLiveMessage] = useState("");
+
+  const fetchReleases = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/releases", { cache: "no-store" });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.error ?? `Request failed (${response.status})`);
+      }
+      const data = await response.json();
+      setReleases(data.releases);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load releases.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchReleases();
+  }, [fetchReleases]);
 
   function openNew() {
     setEditingId("new");
@@ -135,7 +167,7 @@ export function ReleasesSection() {
     setConfirmDeleteId(null);
   }
 
-  function saveRelease() {
+  async function saveRelease() {
     const version = form.version.trim().replace(/^v/i, "");
     if (!version) {
       setFormError("Version is required.");
@@ -148,63 +180,132 @@ export function ReleasesSection() {
     if (form.linux.trim()) downloads.linux = form.linux.trim();
 
     const changelog = form.changelog.trim();
+    const releasedAt = new Date().toISOString().slice(0, 10);
 
-    if (editingId === "new") {
-      const entry: ReleaseEntry = {
-        id: `rel-${Date.now()}`,
-        version,
-        channel: form.channel,
-        published: form.published,
-        releasedAt: new Date().toISOString().slice(0, 10),
-        downloads,
-        changelog,
-      };
-      setReleases((previous) => [entry, ...previous]);
-      setLiveMessage(`Release v${version} created as ${form.published ? "live" : "draft"}.`);
-    } else if (editingId) {
+    try {
+      if (editingId === "new") {
+        const response = await fetch("/api/admin/releases", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ version, channel: form.channel, published: form.published, releasedAt, downloads, changelog }),
+        });
+        if (!response.ok) {
+          const body = await response.json().catch(() => null);
+          throw new Error(body?.error ?? "Create failed.");
+        }
+        const data = await response.json();
+        setReleases((previous) => [data.release, ...previous]);
+        setLiveMessage(`Release v${version} created as ${form.published ? "live" : "draft"}.`);
+      } else if (editingId) {
+        const response = await fetch("/api/admin/releases", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: editingId, version, channel: form.channel, published: form.published, downloads, changelog }),
+        });
+        if (!response.ok) {
+          const body = await response.json().catch(() => null);
+          throw new Error(body?.error ?? "Update failed.");
+        }
+        setReleases((previous) =>
+          previous.map((release) =>
+            release.id === editingId
+              ? { ...release, version, channel: form.channel, published: form.published, downloads, changelog }
+              : release,
+          ),
+        );
+        setLiveMessage(`Release v${version} saved.`);
+      }
+      setEditingId(null);
+      setFormError("");
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Save failed.");
+    }
+  }
+
+  async function togglePublished(release: ReleaseEntry) {
+    const nextPublished = !release.published;
+    try {
+      const response = await fetch("/api/admin/releases", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: release.id, published: nextPublished }),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.error ?? "Toggle failed.");
+      }
       setReleases((previous) =>
-        previous.map((release) =>
-          release.id === editingId
-            ? {
-                ...release,
-                version,
-                channel: form.channel,
-                published: form.published,
-                downloads,
-                changelog,
-              }
-            : release,
+        previous.map((entry) =>
+          entry.id === release.id ? { ...entry, published: nextPublished } : entry,
         ),
       );
-      setLiveMessage(`Release v${version} saved.`);
+      setLiveMessage(
+        `Release v${release.version} moved to ${nextPublished ? "live" : "draft"}.`,
+      );
+    } catch (err) {
+      setLiveMessage(`Error: ${err instanceof Error ? err.message : "Toggle failed."}`);
     }
-
-    setEditingId(null);
-    setFormError("");
   }
 
-  function togglePublished(release: ReleaseEntry) {
-    const nextPublished = !release.published;
-    setReleases((previous) =>
-      previous.map((entry) =>
-        entry.id === release.id ? { ...entry, published: nextPublished } : entry,
-      ),
-    );
-    setLiveMessage(
-      `Release v${release.version} moved to ${nextPublished ? "live" : "draft"}.`,
-    );
-  }
-
-  function deleteRelease(release: ReleaseEntry) {
-    setReleases((previous) =>
-      previous.filter((entry) => entry.id !== release.id),
-    );
-    if (editingId === release.id) {
-      setEditingId(null);
+  async function deleteRelease(release: ReleaseEntry) {
+    try {
+      const response = await fetch(`/api/admin/releases?id=${encodeURIComponent(release.id)}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.error ?? "Delete failed.");
+      }
+      setReleases((previous) =>
+        previous.filter((entry) => entry.id !== release.id),
+      );
+      if (editingId === release.id) {
+        setEditingId(null);
+      }
+      setConfirmDeleteId(null);
+      setLiveMessage(`Release v${release.version} deleted.`);
+    } catch (err) {
+      setLiveMessage(`Error: ${err instanceof Error ? err.message : "Delete failed."}`);
     }
-    setConfirmDeleteId(null);
-    setLiveMessage(`Release v${release.version} deleted.`);
   }
+
+  const renderLoading = () => (
+    <div>
+      <SectionHeader
+        eyebrow="02 / Releases & changelog"
+        title="Release entries"
+        description="Create, edit, and publish builds without redeploying."
+      />
+      <Panel className="mt-5">
+        <EmptyState>Loading releases…</EmptyState>
+      </Panel>
+    </div>
+  );
+
+  const renderError = () => (
+    <div>
+      <SectionHeader
+        eyebrow="02 / Releases & changelog"
+        title="Release entries"
+        description="Create, edit, and publish builds without redeploying."
+      />
+      <Panel className="mt-5">
+        <div className="p-4 text-center">
+          <p className="text-[13px] text-white/70">{error}</p>
+          <button
+            type="button"
+            onClick={fetchReleases}
+            className={`${BTN_SECONDARY} mt-3`}
+          >
+            Retry
+          </button>
+        </div>
+      </Panel>
+    </div>
+  );
+
+  if (loading && releases.length === 0) return renderLoading();
+  if (error && releases.length === 0) return renderError();
 
   return (
     <div>
@@ -374,7 +475,7 @@ export function ReleasesSection() {
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
             <p className="text-[11px] text-white/35">
-              Mock state only — wire to your releases API when ready.
+              Changes are persisted via the releases API.
             </p>
             <div className="flex items-center gap-2">
               <button

@@ -1,13 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import {
-  MOCK_BANNER,
-  MOCK_FAQS,
-  type FaqItem,
-  type SiteBanner,
-} from "@/lib/admin-mock-data";
 import {
   BTN_GHOST,
   BTN_PRIMARY,
@@ -20,6 +14,24 @@ import {
   TEXTAREA_CLASS,
 } from "@/components/admin-dashboard/ui";
 
+interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+interface SiteBanner {
+  active: boolean;
+  message: string;
+  ctaLabel: string;
+  ctaHref: string;
+}
+
+interface SiteSettingsResponse {
+  banner: SiteBanner;
+  faqs: FaqItem[];
+}
+
 interface FaqFormState {
   question: string;
   answer: string;
@@ -29,15 +41,38 @@ const EMPTY_FAQ: FaqFormState = { question: "", answer: "" };
 const SMALL_SECONDARY = `${BTN_SECONDARY} !h-7 !px-2.5 !text-[12px]`;
 
 export function SiteControlsSection() {
-  const [banner, setBanner] = useState<SiteBanner>(() => ({ ...MOCK_BANNER }));
-  const [faqs, setFaqs] = useState<FaqItem[]>(() =>
-    MOCK_FAQS.map((faq) => ({ ...faq })),
-  );
+  const [banner, setBanner] = useState<SiteBanner>({ active: false, message: "", ctaLabel: "", ctaHref: "" });
+  const [faqs, setFaqs] = useState<FaqItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [editingId, setEditingId] = useState<string | "new" | null>(null);
   const [faqForm, setFaqForm] = useState<FaqFormState>(EMPTY_FAQ);
   const [faqError, setFaqError] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [liveMessage, setLiveMessage] = useState("");
+
+  const fetchSettings = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/site", { cache: "no-store" });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.error ?? `Request failed (${response.status})`);
+      }
+      const data: SiteSettingsResponse = await response.json();
+      setBanner(data.banner);
+      setFaqs(data.faqs);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load site settings.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchSettings();
+  }, [fetchSettings]);
 
   function openNewFaq() {
     setEditingId("new");
@@ -61,42 +96,137 @@ export function SiteControlsSection() {
       return;
     }
 
+    let updatedFaqs: FaqItem[];
     if (editingId === "new") {
-      setFaqs((previous) => [
-        ...previous,
-        { id: `faq-${Date.now()}`, question, answer },
-      ]);
+      const newFaq: FaqItem = { id: `faq-${Date.now()}`, question, answer };
+      updatedFaqs = [...faqs, newFaq];
       setLiveMessage("FAQ added.");
     } else if (editingId) {
-      setFaqs((previous) =>
-        previous.map((faq) =>
-          faq.id === editingId ? { ...faq, question, answer } : faq,
-        ),
+      updatedFaqs = faqs.map((faq) =>
+        faq.id === editingId ? { ...faq, question, answer } : faq,
       );
       setLiveMessage("FAQ saved.");
+    } else {
+      return;
     }
 
+    // Optimistic update
+    setFaqs(updatedFaqs);
     setEditingId(null);
     setFaqError("");
+
+    // Persist
+    fetch("/api/admin/site", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ faqs: updatedFaqs }),
+    }).catch(() => {
+      setLiveMessage("FAQ saved locally; failed to persist to server.");
+    });
   }
 
-  function deleteFaq(faq: FaqItem) {
-    setFaqs((previous) => previous.filter((entry) => entry.id !== faq.id));
+  async function deleteFaq(faq: FaqItem) {
+    const updatedFaqs = faqs.filter((entry) => entry.id !== faq.id);
+    setFaqs(updatedFaqs);
+
     if (editingId === faq.id) {
       setEditingId(null);
     }
     setConfirmDeleteId(null);
     setLiveMessage("FAQ deleted.");
+
+    // Persist
+    try {
+      const response = await fetch("/api/admin/site", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ faqs: updatedFaqs }),
+      });
+      if (!response.ok) {
+        throw new Error("Failed to persist FAQ deletion.");
+      }
+    } catch {
+      setLiveMessage("FAQ deleted locally; failed to persist to server.");
+    }
   }
 
-  function toggleBanner() {
-    setBanner((previous) => {
-      const nextActive = !previous.active;
-      setLiveMessage(
-        `Announcement banner ${nextActive ? "activated" : "turned off"}.`,
-      );
-      return { ...previous, active: nextActive };
-    });
+  async function toggleBanner() {
+    const nextActive = !banner.active;
+    const updatedBanner = { ...banner, active: nextActive };
+    setBanner(updatedBanner);
+    setLiveMessage(
+      `Announcement banner ${nextActive ? "activated" : "turned off"}.`,
+    );
+
+    try {
+      const response = await fetch("/api/admin/site", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ banner: updatedBanner }),
+      });
+      if (!response.ok) {
+        throw new Error("Failed to persist banner state.");
+      }
+    } catch {
+      setLiveMessage("Banner state updated locally; failed to persist to server.");
+    }
+  }
+
+  async function updateBannerField(update: Partial<SiteBanner>) {
+    const updated = { ...banner, ...update };
+    setBanner(updated);
+
+    try {
+      const response = await fetch("/api/admin/site", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ banner: updated }),
+      });
+      if (!response.ok) {
+        throw new Error("Failed to persist banner.");
+      }
+    } catch {
+      setLiveMessage("Banner updated locally; failed to persist to server.");
+    }
+  }
+
+  if (loading && faqs.length === 0 && !banner.message) {
+    return (
+      <div>
+        <SectionHeader
+          eyebrow="03 / Site controls"
+          title="Banner & FAQs"
+          description="Control the public announcement banner and landing-page FAQ list."
+        />
+        <Panel className="mt-5">
+          <EmptyState>Loading site settings…</EmptyState>
+        </Panel>
+      </div>
+    );
+  }
+
+  if (error && faqs.length === 0 && !banner.message) {
+    return (
+      <div>
+        <SectionHeader
+          eyebrow="03 / Site controls"
+          title="Banner & FAQs"
+          description="Control the public announcement banner and landing-page FAQ list."
+        />
+        <Panel className="mt-5">
+          <div className="p-4 text-center">
+            <p className="text-[13px] text-white/70">{error}</p>
+            <button
+              type="button"
+              onClick={fetchSettings}
+              className={`${BTN_SECONDARY} mt-3`}
+            >
+              Retry
+            </button>
+          </div>
+        </Panel>
+      </div>
+    );
   }
 
   return (
@@ -108,7 +238,7 @@ export function SiteControlsSection() {
       <SectionHeader
         eyebrow="03 / Site controls"
         title="Banner & FAQs"
-        description="Control the public announcement banner and landing-page FAQ list. Mock state only — nothing is written to the live site yet."
+        description="Control the public announcement banner and landing-page FAQ list."
       />
 
       <Panel className="mt-5 p-4 sm:p-5">
@@ -180,10 +310,7 @@ export function SiteControlsSection() {
               id="banner-message"
               value={banner.message}
               onChange={(event) =>
-                setBanner((previous) => ({
-                  ...previous,
-                  message: event.target.value,
-                }))
+                updateBannerField({ message: event.target.value })
               }
               placeholder="Meet HelpeX at CodeCon — booth 14."
               className={INPUT_CLASS}
@@ -195,10 +322,7 @@ export function SiteControlsSection() {
               id="banner-cta-label"
               value={banner.ctaLabel}
               onChange={(event) =>
-                setBanner((previous) => ({
-                  ...previous,
-                  ctaLabel: event.target.value,
-                }))
+                updateBannerField({ ctaLabel: event.target.value })
               }
               placeholder="Say hello"
               className={INPUT_CLASS}
@@ -210,10 +334,7 @@ export function SiteControlsSection() {
               id="banner-cta-href"
               value={banner.ctaHref}
               onChange={(event) =>
-                setBanner((previous) => ({
-                  ...previous,
-                  ctaHref: event.target.value,
-                }))
+                updateBannerField({ ctaHref: event.target.value })
               }
               placeholder="/contact/"
               className={INPUT_CLASS}
@@ -222,7 +343,7 @@ export function SiteControlsSection() {
         </div>
 
         <p className="mt-3 text-[11px] text-white/35">
-          Banner starts inactive by default. Edits update local state only.
+          Banner starts inactive by default. Edits persist via the site API.
         </p>
       </Panel>
 

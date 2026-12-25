@@ -1,15 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download, Search } from "lucide-react";
-import {
-  MOCK_WAITLIST_LEADS,
-  type WaitlistLead,
-  type WaitlistStatus,
-} from "@/lib/admin-mock-data";
 import {
   Badge,
   BTN_PRIMARY,
+  BTN_SECONDARY,
   EmptyState,
   INPUT_CLASS,
   Panel,
@@ -18,14 +14,27 @@ import {
   formatShortDate,
 } from "@/components/admin-dashboard/ui";
 
+type WaitlistStatus = "pending" | "invited" | "accepted" | "declined";
+
+interface WaitlistEntry {
+  id: number;
+  email: string;
+  name: string;
+  createdAt: string;
+  status: WaitlistStatus;
+  notes: string;
+  deletedAt: string | null;
+}
+
 type StatusFilter = "all" | WaitlistStatus;
 
-const STATUSES: WaitlistStatus[] = ["new", "invited", "archived"];
+const STATUSES: WaitlistStatus[] = ["pending", "invited", "accepted", "declined"];
 
 const STATUS_META: Record<WaitlistStatus, { label: string; selectClass: string }> = {
-  new: { label: "New", selectClass: "border-white/35 bg-black text-white" },
+  pending: { label: "Pending", selectClass: "border-white/35 bg-black text-white" },
   invited: { label: "Invited", selectClass: "border-white bg-white text-black" },
-  archived: { label: "Archived", selectClass: "border-white/10 bg-black text-white/40" },
+  accepted: { label: "Accepted", selectClass: "border-white/25 bg-white text-black" },
+  declined: { label: "Declined", selectClass: "border-white/10 bg-black text-white/40" },
 };
 
 function csvCell(value: string): string {
@@ -40,64 +49,90 @@ function csvCell(value: string): string {
 }
 
 export function WaitlistSection() {
-  const [leads, setLeads] = useState<WaitlistLead[]>(() =>
-    MOCK_WAITLIST_LEADS.map((lead) => ({ ...lead })),
-  );
+  const [entries, setEntries] = useState<WaitlistEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [sourceFilter, setSourceFilter] = useState("all");
   const [query, setQuery] = useState("");
 
-  const sources = useMemo(
-    () => [...new Set(leads.map((lead) => lead.source))].sort(),
-    [leads],
-  );
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/waitlist", { cache: "no-store" });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.error ?? `Request failed (${response.status})`);
+      }
+      const data = await response.json();
+      setEntries(data.entries);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load waitlist.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   const statusCounts = useMemo(() => {
     const counts: Record<WaitlistStatus, number> = {
-      new: 0,
+      pending: 0,
       invited: 0,
-      archived: 0,
+      accepted: 0,
+      declined: 0,
     };
-    for (const lead of leads) {
-      counts[lead.status] += 1;
+    for (const entry of entries) {
+      counts[entry.status] += 1;
     }
     return counts;
-  }, [leads]);
+  }, [entries]);
 
-  const filteredLeads = useMemo(() => {
+  const filteredEntries = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return leads.filter((lead) => {
-      if (statusFilter !== "all" && lead.status !== statusFilter) {
-        return false;
-      }
-      if (sourceFilter !== "all" && lead.source !== sourceFilter) {
+    return entries.filter((entry) => {
+      if (statusFilter !== "all" && entry.status !== statusFilter) {
         return false;
       }
       if (
         needle &&
-        !lead.email.toLowerCase().includes(needle) &&
-        !lead.name.toLowerCase().includes(needle)
+        !entry.email.toLowerCase().includes(needle) &&
+        !entry.name.toLowerCase().includes(needle)
       ) {
         return false;
       }
       return true;
     });
-  }, [leads, statusFilter, sourceFilter, query]);
+  }, [entries, statusFilter, query]);
 
-  function updateStatus(id: string, status: WaitlistStatus) {
-    setLeads((previous) =>
-      previous.map((lead) => (lead.id === id ? { ...lead, status } : lead)),
-    );
+  async function updateStatus(id: number, status: WaitlistStatus) {
+    try {
+      const response = await fetch("/api/admin/waitlist", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status }),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.error ?? "Update failed.");
+      }
+      setEntries((previous) =>
+        previous.map((entry) => (entry.id === id ? { ...entry, status } : entry)),
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update status.");
+    }
   }
 
   function exportCsv() {
-    const header = ["email", "name", "source", "status", "created_at"];
-    const rows = filteredLeads.map((lead) => [
-      lead.email,
-      lead.name,
-      lead.source,
-      lead.status,
-      lead.createdAt,
+    const header = ["email", "name", "status", "created_at"];
+    const rows = filteredEntries.map((entry) => [
+      entry.email,
+      entry.name,
+      entry.status,
+      entry.createdAt,
     ]);
     const csv = [header, ...rows]
       .map((row) => row.map(csvCell).join(","))
@@ -113,17 +148,56 @@ export function WaitlistSection() {
     URL.revokeObjectURL(url);
   }
 
+  if (loading && entries.length === 0) {
+    return (
+      <div>
+        <SectionHeader
+          eyebrow="01 / Waitlist & leads"
+          title="Waitlist signups"
+          description="Filter signups, triage status, and export the current view."
+        />
+        <Panel className="mt-5">
+          <EmptyState>Loading waitlist data…</EmptyState>
+        </Panel>
+      </div>
+    );
+  }
+
+  if (error && entries.length === 0) {
+    return (
+      <div>
+        <SectionHeader
+          eyebrow="01 / Waitlist & leads"
+          title="Waitlist signups"
+          description="Filter signups, triage status, and export the current view."
+        />
+        <Panel className="mt-5">
+          <div className="p-4 text-center">
+            <p className="text-[13px] text-white/70">{error}</p>
+            <button
+              type="button"
+              onClick={fetchData}
+              className={`${BTN_SECONDARY} mt-3`}
+            >
+              Retry
+            </button>
+          </div>
+        </Panel>
+      </div>
+    );
+  }
+
   return (
     <div>
       <SectionHeader
         eyebrow="01 / Waitlist & leads"
         title="Waitlist signups"
-        description="Filter signups, triage status, and export the current view. Mock data — changes stay in local state until wired to API routes."
+        description="Filter signups, triage status, and export the current view."
       >
         <button
           type="button"
           onClick={exportCsv}
-          disabled={filteredLeads.length === 0}
+          disabled={filteredEntries.length === 0}
           className={BTN_PRIMARY}
         >
           <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -142,7 +216,7 @@ export function WaitlistSection() {
               />
               <input
                 type="search"
-                aria-label="Search waitlist leads"
+                aria-label="Search waitlist entries"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search email or name"
@@ -163,29 +237,18 @@ export function WaitlistSection() {
                 </option>
               ))}
             </select>
-
-            <select
-              aria-label="Filter waitlist by source"
-              value={sourceFilter}
-              onChange={(event) => setSourceFilter(event.target.value)}
-              className={`${INPUT_CLASS} sm:w-48`}
-            >
-              <option value="all">All sources</option>
-              {sources.map((source) => (
-                <option key={source} value={source}>
-                  {source}
-                </option>
-              ))}
-            </select>
           </div>
 
           <p className="font-mono text-[10px] tracking-[0.06em] whitespace-nowrap text-white/40 uppercase">
-            {filteredLeads.length} shown · {statusCounts.new} new ·{" "}
-            {statusCounts.invited} invited · {statusCounts.archived} archived
+            {filteredEntries.length} shown
+            {STATUSES.map(
+              (s) =>
+                ` · ${statusCounts[s]} ${s}`,
+            )}
           </p>
         </div>
 
-        {filteredLeads.length === 0 ? (
+        {filteredEntries.length === 0 ? (
           <EmptyState>No signups match this view.</EmptyState>
         ) : (
           <div className="overflow-x-auto">
@@ -196,9 +259,6 @@ export function WaitlistSection() {
                     Email
                   </th>
                   <th scope="col" className={`${TABLE_HEAD_CLASS} px-3 py-2.5`}>
-                    Source / UTM
-                  </th>
-                  <th scope="col" className={`${TABLE_HEAD_CLASS} px-3 py-2.5`}>
                     Status
                   </th>
                   <th scope="col" className={`${TABLE_HEAD_CLASS} px-4 py-2.5 text-right`}>
@@ -207,36 +267,28 @@ export function WaitlistSection() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
-                {filteredLeads.map((lead) => (
+                {filteredEntries.map((entry) => (
                   <tr
-                    key={lead.id}
+                    key={entry.id}
                     className="transition-colors duration-150 ease-out hover:bg-white/[0.025]"
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <span className="font-medium break-all text-white">
-                          {lead.email}
+                          {entry.email}
                         </span>
-                        {lead.source === "codecon" ? (
-                          <Badge tone="outline">CodeCon</Badge>
-                        ) : null}
                       </div>
-                      <p className="mt-0.5 text-[11px] text-white/40">{lead.name}</p>
-                    </td>
-                    <td className="px-3 py-3">
-                      <span className="font-mono text-[11px] text-white/60">
-                        {lead.source}
-                      </span>
+                      <p className="mt-0.5 text-[11px] text-white/40">{entry.name}</p>
                     </td>
                     <td className="px-3 py-3">
                       <select
-                        aria-label={`Status for ${lead.email}`}
+                        aria-label={`Status for ${entry.email}`}
                         title="Change status"
-                        value={lead.status}
+                        value={entry.status}
                         onChange={(event) =>
-                          updateStatus(lead.id, event.target.value as WaitlistStatus)
+                          updateStatus(entry.id, event.target.value as WaitlistStatus)
                         }
-                        className={`h-7 cursor-pointer rounded-full border px-2 font-mono text-[10px] tracking-[0.06em] uppercase outline-none transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${STATUS_META[lead.status].selectClass}`}
+                        className={`h-7 cursor-pointer rounded-full border px-2 font-mono text-[10px] tracking-[0.06em] uppercase outline-none transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${STATUS_META[entry.status].selectClass}`}
                       >
                         {STATUSES.map((status) => (
                           <option key={status} value={status}>
@@ -246,7 +298,7 @@ export function WaitlistSection() {
                       </select>
                     </td>
                     <td className="px-4 py-3 text-right font-mono text-[11px] whitespace-nowrap text-white/45">
-                      {formatShortDate(lead.createdAt)}
+                      {formatShortDate(entry.createdAt)}
                     </td>
                   </tr>
                 ))}
