@@ -1,10 +1,14 @@
 # HelpeX public website
 
-Standalone Next.js + TypeScript static website for HelpeX. The project originally used the saved Graphite + Sage theme board as a provisional reference because the newer Figma frames were not discoverable through the connected Figma tools during that sprint; the shipped CSS has since diverged from those board values (see Design tokens).
+Next.js + TypeScript website for HelpeX: public marketing pages, waitlist, team page, consent-gated analytics, admin and user-dashboard surfaces, and server API routes. The shipped CSS diverged from the original Graphite + Sage reference board.
+
+## UI and design system
+
+See [`docs/design-system.md`](docs/design-system.md) for the full "what has what" map: color/type/motion tokens, `hx-*` utility classes, component inventory, per-route surface map, admin monochrome primitives, user-dashboard mockup, and responsive/accessibility/motion rules.
 
 ## Design tokens
 
-Tokens are centralized in `app/globals.css`. Verified against the live file on 2026-12-23 (ARN-30), the `@theme` values are: `--color-hx-bg: #111110`, `--color-hx-surface: #181816`, `--color-hx-surface-hover: #1f1f1c`, `--color-hx-surface-deep: #141412`, `--color-hx-border: #2a2a27`, `--color-hx-border-hover: #44443f`, `--color-hx-border-strong: #6b6b64`, `--color-hx-ink: #f4f3ef`, `--color-hx-muted: #9a9993`, `--color-hx-amber: #d97706`, `--color-hx-amber-hover: #ea8a1a`, `--color-hx-green: #4cc38a`, `--color-hx-rust: #e5484d`, and `--color-hx-rust-bright: #e5484d`. Display type is Space Grotesk; body and mono type are Geist and Geist Mono. The earlier Graphite + Sage board values and the legacy blue `@layer legacy` stylesheet have been removed.
+Tokens are centralized in `app/globals.css` (verified against the live file on 2026-12-25). Core dark defaults: `--color-hx-bg: #0e0e0f`, `--color-hx-paper: #141416`, `--color-hx-surface: #17171a`, `--color-hx-surface-subtle: #1c1c20`, `--color-hx-surface-hover: #222227`, `--color-hx-surface-elevated: #202025`, `--color-hx-surface-deep: #141416`, `--color-hx-void: #09090b`, `--color-hx-ink: #f4f3ef`, `--color-hx-ink-secondary: #b4b3ac`, `--color-hx-muted: #8f8e88`, `--color-hx-border: rgb(255 255 255 / 0.08)`, `--color-hx-border-hover: rgb(255 255 255 / 0.16)`, `--color-hx-border-strong: rgb(255 255 255 / 0.28)`, `--color-hx-amber: #e59a34`, `--color-hx-amber-soft: rgb(229 154 52 / 0.13)`, `--color-hx-green: #4cc38a`, `--color-hx-rust: #ef645c`. Light overrides live in `[data-theme="light"]` (`--color-hx-bg: #f7f6f2`, `--color-hx-ink: #141413`, `--color-hx-amber: #c26a0c`, and matching soft fills) — full dark/light tables are in `docs/design-system.md`. Display type is Space Grotesk; body and mono type are Geist and Geist Mono.
 
 ## Run locally
 
