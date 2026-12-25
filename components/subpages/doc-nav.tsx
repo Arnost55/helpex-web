@@ -47,7 +47,9 @@ export function DocNav({
   return (
     <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
       <nav aria-label={label}>
-        <p className="hidden font-mono text-xs text-hx-muted lg:block">{label}</p>
+        <p className="hidden font-mono text-[11px] uppercase tracking-[0.12em] text-hx-muted lg:block">
+          {label}
+        </p>
         <ul className="flex gap-x-5 overflow-x-auto border-b border-hx-border pb-2 text-sm lg:mt-4 lg:block lg:space-y-0.5 lg:overflow-visible lg:border-b-0 lg:border-l lg:border-hx-border lg:pb-0">
           {items.map((item) => {
             const id = item.href.slice(1);
@@ -59,10 +61,10 @@ export function DocNav({
                   onClick={() => setActive(id)}
                   aria-current={isActive ? "location" : undefined}
                   className={[
-                    "flex min-h-11 items-center whitespace-nowrap border-b-2 px-0 text-sm transition-colors duration-150 ease-out lg:-ml-px lg:border-b-0 lg:border-l-2 lg:pl-4",
+                    "flex min-h-10 items-center whitespace-nowrap border-b-2 px-0 text-[13px] transition-colors duration-150 ease-out lg:-ml-px lg:border-b-0 lg:border-l-2 lg:pl-4",
                     isActive
-                      ? "border-hx-amber text-hx-ink"
-                      : "border-transparent text-hx-muted hover:text-hx-ink lg:hover:border-hx-border-strong",
+                      ? "border-hx-amber font-medium text-hx-ink"
+                      : "border-transparent text-hx-muted hover:text-hx-ink-secondary lg:hover:border-hx-border-strong",
                   ].join(" ")}
                 >
                   {item.label}

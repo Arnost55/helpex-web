@@ -1,0 +1,42 @@
+# HelpeX
+
+> Early-stage startup building a home AI agent with a separate Guard permission gate. Not all code is public.
+
+HelpeX connects conversation, local cameras/sensors, and explicit tool integrations while keeping authority separate from reasoning.
+
+## Status & Licensing
+
+- **Stage:** Early-stage startup in private alpha (active development).
+- **Code availability:** Selected components are source-available under the HelpeX Community License. Not all code is public.
+- **Accounts & billing:** Public login, registration, checkout, and subscriptions are not open yet.
+- **Installers:** No public installer is published yet.
+
+## Architecture
+
+> "Core decides. Guard authorizes. Integrations connects. Vision observes. Infra runs it."
+
+Reasoning never holds direct authority. Proposed actions are evaluated by Guard against four permission tiers:
+
+- `READ` — Allowed automatically (e.g., reading local event streams).
+- `WRITE` — Asks once (single-use approval for state changes).
+- `EXECUTE` — Asks every time (fresh approval on every run).
+- `SENSITIVE` — Blocked by default (high-impact operations such as alarm control).
+
+## Site Map
+
+- [Home](https://helpex.dev/)
+- [Product](https://helpex.dev/product/)
+- [Architecture](https://helpex.dev/architecture/)
+- [Security](https://helpex.dev/security/)
+- [Pricing](https://helpex.dev/pricing/)
+- [Developers](https://helpex.dev/developers/)
+- [About](https://helpex.dev/about/)
+- [Team](https://helpex.dev/team/)
+- [Contact](https://helpex.dev/contact/)
+- [Sitemap](https://helpex.dev/sitemap.xml)
+
+## Contact
+
+- Email: spolupraca.arnost@helpex.dev
+- vCard: https://contacts.helpex.dev/arnost.vcf
+- GitHub: https://github.com/helpex-dev/helpex

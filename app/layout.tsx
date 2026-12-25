@@ -8,7 +8,7 @@ const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-space-grotesk",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
 });
 
 const geist = Geist({
@@ -33,11 +33,11 @@ const siteUrl = new URL(assetPath("/"), metadataBase).toString();
 export const metadata: Metadata = {
   metadataBase,
   title: {
-    default: "HelpeX — A home AI agent that asks before it acts",
+    default: "HelpeX — All in one control for everything",
     template: "%s — HelpeX",
   },
   description:
-    "HelpeX is a local-first home AI agent in private alpha. It answers from your own cameras and sensors, and asks before anything changes state.",
+    "All in one control for everything. HelpeX is a local-first home AI agent in private alpha. It answers from your own cameras and sensors, and asks before anything changes state.",
   applicationName: "HelpeX",
   icons: {
     icon: [
@@ -60,9 +60,9 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: "HelpeX — A home AI agent that asks before it acts",
+    title: "HelpeX — All in one control for everything",
     description:
-      "A local-first home AI agent in private alpha. It answers from your own cameras and sensors, and asks before anything changes state.",
+      "All in one control for everything. A local-first home AI agent in private alpha. It answers from your own cameras and sensors, and asks before anything changes state.",
     url: siteUrl,
     siteName: "HelpeX",
     images: [
@@ -70,26 +70,31 @@ export const metadata: Metadata = {
         url: ogImage,
         width: 1200,
         height: 630,
-        alt: "HelpeX — A home AI agent that asks before it acts",
+        alt: "HelpeX — All in one control for everything",
       },
     ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "HelpeX — A home AI agent that asks before it acts",
+    title: "HelpeX — All in one control for everything",
     description:
-      "A local-first home AI agent in private alpha. It answers from your own cameras and sensors, and asks before anything changes state.",
+      "All in one control for everything. A local-first home AI agent in private alpha. It answers from your own cameras and sensors, and asks before anything changes state.",
     images: [ogImage],
   },
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#111110", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0e0e0f", colorScheme: "dark" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${geist.variable} ${geistMono.variable}`}>
+    <html
+      lang="en"
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${spaceGrotesk.variable} ${geist.variable} ${geistMono.variable}`}
+    >
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
         <SiteChrome>{children}</SiteChrome>
