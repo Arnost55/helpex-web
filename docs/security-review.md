@@ -18,7 +18,7 @@
 
 Browser review was completed locally against the production static export (`out/`) with Playwright at 1280×720 and 390×844 on all seven routes.
 
-- Verified: zero console errors and zero failed network requests after adding `app/icon.svg` and disabling speculative `next/link` prefetch for the static export; all internal links resolve; `npm run build` and `npm run verify:export` pass with per-route CSP hashes.
+- Verified: zero console errors and zero failed network requests after adding `app/icon.svg` and disabling speculative `next/link` prefetch for the static export; all internal links resolve; `npm run build` and `npm run verify:export` pass with per-route CSP hashes. (Historical: `verify:export` and the static-export pipeline were removed on 2026-12-26.)
 - Verified interactions: mobile nav open/close with Escape focus return, zone-specific approval cards and focus return, workspace send/approval/reset focus, release tab panels and copy feedback reset, contact form labels and copy-email feedback, architecture map keyboard navigation.
 - Verified layout: no horizontal page overflow at either viewport; primary controls meet the 44px touch target; no unlabeled form fields; no dangling `aria-controls` references.
 - Remaining limit: `_headers` still has not been exercised on a live Cloudflare Pages response; Python's local static server does not apply CSP headers.

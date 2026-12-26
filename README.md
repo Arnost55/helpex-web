@@ -25,6 +25,18 @@ npm run build
 
 The production build is `npm run build` and the server starts with `npm start`. The API routes (`/api/contact`, `/api/waitlist`, `/api/admin/*`) require a Node.js runtime and are not compatible with static export. Read `docs/content-and-claims.md`, `docs/security-review.md`, and `docs/deployment.md` for the implementation boundary and handoff.
 
+## Tests
+
+```bash
+npm run typecheck
+npm run build
+npm run test:e2e
+```
+
+Playwright e2e tests live in `tests/e2e/` and run against the production server (`next start`) on an ephemeral port with a fresh temporary SQLite database (`WAITLIST_DB_PATH`) and test-only admin credentials. `RESEND_API_KEY` is blanked for the test server, so contact submissions persist to the admin inbox and return 503 without sending email.
+
+Visual baselines live in `tests/e2e/__screenshots__/` and include the host platform (`win32`) in their filenames. Regenerate them with `npm run test:e2e:update` on Windows when intentional UI changes occur. `.github/workflows/ci.yml` runs `typecheck`, `build`, and Playwright in its `test` job on `windows-latest` and uploads the HTML report and test artifacts.
+
 ## Waitlist and admin panel
 
 The landing page includes a waitlist form backed by `POST /api/waitlist`. Entries are stored in SQLite using Node's built-in `node:sqlite` (requires Node 22.13+ or newer) at `WAITLIST_DB_PATH` (default `data/waitlist.sqlite3`).
@@ -56,6 +68,6 @@ All admin sections, team profiles, and analytics are wired to live SQLite-backed
 
 ## Deploy
 
-> **2026-12-25:** the live feature set (API routes, SQLite stores, admin dashboard) requires a **Node.js server with a persistent disk** — it does not run on a pure static export, GitHub Pages, or a static Cloudflare Pages upload. See `docs/deployment.md`; the production host decision is open (audit item DEC-3). The legacy "Deploy to Cloudflare Pages (static `out/`)" flow below is superseded.
+> **2026-12-25:** the live feature set (API routes, SQLite stores, admin dashboard) requires a **Node.js server with a persistent disk** — it does not run on a pure static export, GitHub Pages, or a static Cloudflare Pages upload. See `docs/deployment.md`; the production host decision is open (audit item DEC-3). The static-export GitHub Pages workflow (`deploy-pages.yml`), `verify:export` check, and static `out/` deployment flow were removed; CI now runs typecheck, build, and Playwright in `.github/workflows/ci.yml`.
 
 The interactive architecture map and permission matrix are illustrative concept views. Product lifecycle and workspace mockups have been removed. First-party, consent-gated anonymous analytics is connected server-side; no model, MCP server, approval backend, or third-party tracking script is connected.

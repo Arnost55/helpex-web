@@ -1,24 +1,16 @@
 # Deployment handoff — helpex.dev and GitHub Pages
 
+> **Status update 2026-12-26:** the legacy static-export GitHub Pages workflow (`.github/workflows/deploy-pages.yml`) and `scripts/verify-export.mjs` / `verify:export` script were removed because the current site requires a Node.js server. CI now lives in `.github/workflows/ci.yml` with a `test` job on `windows-latest` running `npm run typecheck`, `npm run build`, and Playwright (`npm run test:e2e`), uploading the HTML report and artifacts. Production host selection remains open (DEC-3); the historical sections below are retained for context only.
+
 > **Status update 2026-12-24:** the site now includes server API routes (`/api/contact`, `/api/waitlist`, `/api/admin/*`) backed by SQLite via `node:sqlite`. These require a Node.js deployment with a persistent disk (`npm run build && npm start`) and cannot run on a pure static export or GitHub Pages. Set `RESEND_API_KEY` for contact delivery, `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` (both required, with a long random session secret) for the `/admin` panel, and `WAITLIST_DB_PATH` to a persistent writable path.
 
 > **Status update 2026-12-25:** public pages now read admin-managed content — banner (`/api/site/banner`), FAQs (`/api/site/faqs`), published releases (`/api/site/releases`) — and `POST /api/contact` persists submissions to the admin inbox. The static-export pipeline (`verify-export.mjs`, `out/`, GitHub Pages workflow) is superseded and no longer describes how this site builds; the production host decision is open (audit item DEC-3).
 
-> **Status update 2026-12-06 (ARN-48):** the GitHub Pages workflow
-> described below (`.github/workflows/deploy-pages.yml`) is present in
-> the repository and builds `out/` on pushes to `main`. Whether the
-> workflow is enabled/published on GitHub, and which host serves
-> `helpex.dev` in production, cannot be verified from the local checkout
-> and remains unconfirmed. **Outdated as of 2026-12-25:** `npm run build` is
-> plain `next build` (`scripts/apply-csp-hashes.mjs` is **not** invoked by
-> any npm script), and the `out/_headers` + `verify-export.mjs` flow belongs
-> to the superseded static path. `public/_headers` served as the base template
-> (`script-src 'self'; style-src 'self'`). GitHub Pages still
-> ignores `_headers`, so the header caveat below stands.
+> **Status update 2026-12-06 (ARN-48, historical):** this note described `.github/workflows/deploy-pages.yml` building `out/` on pushes to `main`. **Removed as of 2026-12-26:** `npm run build` is plain `next build`, the `out/` + `verify-export.mjs` + `_headers` flow belonged to the superseded static path, and both the workflow and `verify-export.mjs` have been deleted. `scripts/apply-csp-hashes.mjs` is **not** invoked by any npm script. `public/_headers` served as the historical base template (`script-src 'self'; style-src 'self'`); GitHub Pages ignores `_headers`, so the header caveat below stands.
 
-## GitHub Pages
+## GitHub Pages (removed 2026-12-26)
 
-The repository workflow at `.github/workflows/deploy-pages.yml` builds and publishes `out/` whenever a commit reaches `main`. It can also be started manually from the repository’s **Actions** tab using **Build and deploy HelpeX website → Run workflow**. The run’s deployment job exposes the published URL, and GitHub shows the same address under **Settings → Pages**.
+The legacy `.github/workflows/deploy-pages.yml` workflow was removed. It previously built and published `out/` whenever a commit reached `main` and could be started manually from **Actions** using **Build and deploy HelpeX website → Run workflow**; its deployment job exposed the published URL under **Settings → Pages**.
 
 For the default project-site URL (`https://<owner>.github.io/<repository>/`), the workflow builds with `SITE_BASE_PATH=/<repository-name>` so generated routes and assets resolve below the repository path. In repository settings, set **Build and deployment → Source** to **GitHub Actions** if GitHub has not selected it automatically.
 

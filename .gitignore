@@ -14,3 +14,8 @@ data/
 /_*.py
 /_*.b64
 /_*.ts
+
+# Playwright artifacts (baselines in tests/e2e/__screenshots__ are committed)
+test-results/
+playwright-report/
+blob-report/
