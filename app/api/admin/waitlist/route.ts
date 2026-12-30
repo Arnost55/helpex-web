@@ -32,8 +32,27 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
+  const searchParams = new URL(request.url).searchParams;
+  const viewParam = searchParams.get("view");
+  if (viewParam && viewParam !== "active" && viewParam !== "removed" && viewParam !== "all") {
+    return NextResponse.json({ error: "Invalid view filter." }, { status: 400 });
+  }
+  const view: "active" | "removed" | "all" =
+    viewParam === "removed" || viewParam === "all" ? viewParam : "active";
+
+  const statusParam = searchParams.get("status");
+  let status: WaitlistStatus | "all" = "all";
+  if (statusParam && statusParam !== "all") {
+    if (!isWaitlistStatus(statusParam)) {
+      return NextResponse.json({ error: "Invalid status filter." }, { status: 400 });
+    }
+    status = statusParam;
+  }
+
+  const query = (searchParams.get("q") ?? "").trim().slice(0, 100);
+
   try {
-    const entries = listWaitlistEntries({ view: "all" });
+    const entries = listWaitlistEntries({ view, status, query });
     const stats = getWaitlistStats();
     const activity = listAuditEvents(10);
     return NextResponse.json({ entries, stats, activity }, { headers: NO_STORE_HEADERS });

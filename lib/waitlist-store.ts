@@ -137,6 +137,7 @@ function openDatabase(): DatabaseSync {
       os TEXT NOT NULL DEFAULT ''
     );
     CREATE INDEX IF NOT EXISTS idx_site_events_type_at ON site_events (type, at);
+    CREATE INDEX IF NOT EXISTS idx_site_events_at ON site_events (at);
   `);
   db.exec(`
     CREATE TABLE IF NOT EXISTS team_members (
@@ -187,6 +188,9 @@ export function addWaitlistEntry(
   email: string,
   name: string,
 ): { added: boolean } {
+  // Normalize at the storage boundary too, so dedupe is case-insensitive even
+  // for direct callers that bypass the public route's normalization.
+  const normalizedEmail = email.trim().toLowerCase();
   const statement = getDb().prepare(
     `INSERT INTO waitlist (email, name, created_at) VALUES (?, ?, ?)
      ON CONFLICT(email) DO UPDATE SET
@@ -197,7 +201,7 @@ export function addWaitlistEntry(
        created_at = excluded.created_at
      WHERE deleted_at IS NOT NULL`,
   );
-  const result = statement.run(email, name, new Date().toISOString());
+  const result = statement.run(normalizedEmail, name.trim(), new Date().toISOString());
   return { added: Number(result.changes) > 0 };
 }
 
@@ -360,7 +364,10 @@ export function tryAddAuditEvent(
 }
 
 export function listAuditEvents(limit = 10): AdminAuditEvent[] {
-  const capped = Math.max(1, Math.min(100, Math.trunc(limit)));
+  // Number.isFinite rejects NaN/Infinity, which would otherwise survive the
+  // Math.min/max clamp and bypass the 100-row cap.
+  const numeric = Number.isFinite(limit) ? Math.trunc(limit) : 10;
+  const capped = Math.max(1, Math.min(100, numeric));
   const rows = getDb()
     .prepare(
       "SELECT id, at, action, target_id, detail FROM admin_audit ORDER BY id DESC LIMIT ?",

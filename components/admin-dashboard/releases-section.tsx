@@ -183,7 +183,18 @@ export function ReleasesSection() {
 
     const changelog = form.changelog.trim();
     const isNew = editingId === "new";
-    const payload = { version, channel: form.channel, published: form.published, releasedAt: new Date().toISOString().slice(0, 10), downloads, changelog };
+    // Only new releases stamp today's date. Existing releases omit releasedAt
+    // on PATCH so the server preserves the original release date.
+    const payload = isNew
+      ? {
+          version,
+          channel: form.channel,
+          published: form.published,
+          releasedAt: new Date().toISOString().slice(0, 10),
+          downloads,
+          changelog,
+        }
+      : { version, channel: form.channel, published: form.published, downloads, changelog };
 
     setFormError("");
     try {

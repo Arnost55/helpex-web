@@ -82,7 +82,10 @@ export function SiteControlsSection() {
     void fetchSettings();
   }, [fetchSettings]);
 
-  async function saveSettings(bannerOverride?: SiteBanner, faqsOverride?: FaqItem[]) {
+  async function saveSettings(
+    bannerOverride?: SiteBanner,
+    faqsOverride?: FaqItem[],
+  ): Promise<boolean> {
     try {
       const response = await fetch(assetPath("/api/admin/site/"), {
         method: "PATCH",
@@ -94,19 +97,30 @@ export function SiteControlsSection() {
         }),
       });
       if (!response.ok) {
-        throw new Error("Could not save site settings.");
+        const data = (await response.json().catch(() => null)) as
+          | { error?: string }
+          | null;
+        throw new Error(data?.error?.trim() || "Could not save site settings.");
       }
       setLiveMessage("Site settings saved.");
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save site settings.");
+      return false;
     }
   }
 
-  function toggleBanner() {
+  async function toggleBanner() {
+    const previous = banner;
     const next = { ...banner, active: !banner.active };
     setBanner(next);
+    const saved = await saveSettings(next);
+    if (!saved) {
+      // Revert the optimistic toggle when the server rejects the save.
+      setBanner(previous);
+      return;
+    }
     setLiveMessage(`Announcement banner ${next.active ? "activated" : "turned off"}.`);
-    void saveSettings(next);
   }
 
   function openNewFaq() {
@@ -131,6 +145,8 @@ export function SiteControlsSection() {
       return;
     }
 
+    const previousFaqs = faqs;
+    const previousEditingId = editingId;
     const nextFaqs = editingId === "new"
       ? [...faqs, { id: "faq-" + crypto.randomUUID(), question, answer }]
       : faqs.map((faq) =>
@@ -140,19 +156,34 @@ export function SiteControlsSection() {
     setFaqs(nextFaqs);
     setEditingId(null);
     setFaqError("");
+    const saved = await saveSettings(undefined, nextFaqs);
+    if (!saved) {
+      // Failed save: restore the previous list and editing state.
+      setFaqs(previousFaqs);
+      setEditingId(previousEditingId);
+      return;
+    }
     setLiveMessage(editingId === "new" ? "FAQ added." : "FAQ saved.");
-    await saveSettings(undefined, nextFaqs);
   }
 
-  function deleteFaq(faq: FaqItem) {
+  async function deleteFaq(faq: FaqItem) {
+    const previousFaqs = faqs;
+    const previousEditingId = editingId;
+    const previousConfirmId = confirmDeleteId;
     const nextFaqs = faqs.filter((entry) => entry.id !== faq.id);
     setFaqs(nextFaqs);
     if (editingId === faq.id) {
       setEditingId(null);
     }
     setConfirmDeleteId(null);
+    const saved = await saveSettings(undefined, nextFaqs);
+    if (!saved) {
+      setFaqs(previousFaqs);
+      setEditingId(previousEditingId);
+      setConfirmDeleteId(previousConfirmId);
+      return;
+    }
     setLiveMessage("FAQ deleted.");
-    void saveSettings(undefined, nextFaqs);
   }
 
   return (

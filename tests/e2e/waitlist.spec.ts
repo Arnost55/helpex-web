@@ -108,17 +108,26 @@ test.describe("waitlist CRUD and CSV export", () => {
 
     entries = await listWaitlist(admin);
     const deletedLead = entries.find((entry) => entry.id === lead!.id);
-    expect(deletedLead?.deletedAt).toBeTruthy();
+    expect(
+      deletedLead,
+      "default admin GET must not return soft-deleted rows",
+    ).toBeUndefined();
+
+    const allEntriesResponse = await admin.get("/api/admin/waitlist/?view=all");
+    expect(allEntriesResponse.status()).toBe(200);
+    const allEntries = ((await allEntriesResponse.json()) as {
+      entries: WaitlistEntry[];
+    }).entries;
+    expect(allEntries.find((entry) => entry.id === lead!.id)?.deletedAt).toBeTruthy();
 
     const activeExport = await (await admin.get("/api/admin/export/")).text();
     expect(activeExport).not.toContain(leadEmail);
     const allExport = await (await admin.get("/api/admin/export/?view=all")).text();
     expect(allExport).toContain(leadEmail);
 
-    // Restore puts the entry back into the active view.
-    const restore = await admin.post("/api/admin/waitlist/restore/", {
-      data: { id: lead!.id },
-    });
+    // Restore via query id (older UI/API shape) puts the entry back into the
+    // active view.
+    const restore = await admin.post(`/api/admin/waitlist/restore/?id=${lead!.id}`);
     expect(restore.status()).toBe(200);
     expect(await restore.json()).toEqual({ ok: true });
 
@@ -126,6 +135,78 @@ test.describe("waitlist CRUD and CSV export", () => {
     expect(entries.find((entry) => entry.id === lead!.id)?.deletedAt).toBeNull();
     const restoredExport = await (await admin.get("/api/admin/export/")).text();
     expect(restoredExport).toContain(leadEmail);
+
+    // Restore also accepts the JSON body id.
+    expect((await admin.delete(`/api/admin/waitlist/?id=${lead!.id}`)).status()).toBe(200);
+    const restoreBody = await admin.post("/api/admin/waitlist/restore/", {
+      data: { id: lead!.id },
+    });
+    expect(restoreBody.status()).toBe(200);
+    expect(await restoreBody.json()).toEqual({ ok: true });
+
+    // Filtered export honours active status/query filters instead of exporting
+    // every active row.
+    const filteredExport = await admin.get(
+      `/api/admin/export/?view=active&status=accepted&q=${encodeURIComponent(leadEmail)}`,
+    );
+    expect(filteredExport.status()).toBe(200);
+    const filteredCsv = await filteredExport.text();
+    expect(filteredCsv).toContain(leadEmail);
+    expect(filteredCsv).not.toContain(formulaEmail);
+
+    await admin.dispose();
+    await publicApi.dispose();
+  });
+
+  test("normalizes email before dedupe and revives soft-deleted signups", async ({
+    playwright,
+    baseURL,
+  }) => {
+    const suffix = uniqueSuffix();
+    const publicApi = await newApiContext(playwright, baseURL!, "waitlist-normalize");
+    const admin = await newAdminApiContext(playwright, baseURL!, "waitlist-normalize-admin");
+    const mixedEmail = `Mixed-${suffix}@Example.COM`;
+    const normalizedEmail = mixedEmail.toLowerCase();
+
+    expect(
+      (await publicApi.post("/api/waitlist/", {
+        data: { email: mixedEmail, name: "First Signup" },
+      })).status(),
+    ).toBe(200);
+    expect(
+      (await publicApi.post("/api/waitlist/", {
+        data: { email: normalizedEmail, name: "Duplicate Signup" },
+      })).status(),
+    ).toBe(200);
+
+    let entries = await listWaitlist(admin);
+    const matching = entries.filter((entry) => entry.email.toLowerCase() === normalizedEmail);
+    expect(matching).toHaveLength(1);
+    expect(matching[0]).toMatchObject({
+      email: normalizedEmail,
+      name: "First Signup",
+      status: "pending",
+    });
+
+    // Soft-delete, then sign up again: the same row is revived as pending.
+    expect((await admin.delete(`/api/admin/waitlist/?id=${matching[0].id}`)).status()).toBe(200);
+    entries = await listWaitlist(admin);
+    expect(entries.some((entry) => entry.id === matching[0].id)).toBe(false);
+
+    expect(
+      (await publicApi.post("/api/waitlist/", {
+        data: { email: mixedEmail, name: "Returning Signup" },
+      })).status(),
+    ).toBe(200);
+
+    entries = await listWaitlist(admin);
+    expect(entries.find((entry) => entry.id === matching[0].id)).toMatchObject({
+      email: normalizedEmail,
+      name: "Returning Signup",
+      status: "pending",
+      notes: "",
+      deletedAt: null,
+    });
 
     await admin.dispose();
     await publicApi.dispose();
@@ -139,11 +220,16 @@ test.describe("waitlist CRUD and CSV export", () => {
     await seedDeclinedConsent(page);
     const suffix = uniqueSuffix();
     const email = `ui-${suffix}@example.com`;
+    const invitedEmail = `ui-invited-${suffix}@example.com`;
 
     const seed = await page.request.post("/api/waitlist/", {
       data: { email, name: "UI Lead" },
     });
     expect(seed.status()).toBe(200);
+    const seedSecond = await page.request.post("/api/waitlist/", {
+      data: { email: invitedEmail, name: "UI Invited Lead" },
+    });
+    expect(seedSecond.status()).toBe(200);
 
     await loginViaUi(page);
 
@@ -162,6 +248,11 @@ test.describe("waitlist CRUD and CSV export", () => {
     expect((await patchResponse).status()).toBe(200);
     await expect(statusSelect).toHaveValue("invited");
 
+    // Applying a status filter must narrow the CSV download to the current view.
+    await section.getByLabel("Filter waitlist by status").selectOption("invited");
+    await expect(section.getByText(email, { exact: true })).toBeVisible();
+    await expect(section.getByText(invitedEmail, { exact: true })).toHaveCount(0);
+
     const downloadPromise = page.waitForEvent("download");
     await section.getByRole("button", { name: "Export CSV" }).click();
     const download = await downloadPromise;
@@ -173,5 +264,6 @@ test.describe("waitlist CRUD and CSV export", () => {
     const lines = csv.split("\r\n").filter(Boolean);
     expect(lines[0]).toBe("id,email,name,status,notes,created_at");
     expect(csv).toContain(`,${email},UI Lead,invited,,`);
+    expect(csv).not.toContain(invitedEmail);
   });
 });

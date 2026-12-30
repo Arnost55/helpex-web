@@ -65,14 +65,25 @@ export function ThemeToggle() {
     const endRadius = Math.hypot(width, height);
 
     transitioning.current = true;
-    const transition = startViewTransition.call(doc, () => {
-      document.documentElement.classList.add("hx-theme-swap");
-      commitTheme(next);
-    });
-    transition.finished.finally(() => {
+    let transition: ViewTransition;
+    try {
+      transition = startViewTransition.call(doc, () => {
+        document.documentElement.classList.add("hx-theme-swap");
+        commitTheme(next);
+      });
+    } catch {
       transitioning.current = false;
-      document.documentElement.classList.remove("hx-theme-swap");
-    });
+      commitTheme(next);
+      return;
+    }
+    // `finished` rejects when the transition is skipped or interrupted; catch
+    // it so there is no unhandled promise rejection, then always reset state.
+    transition.finished
+      .catch(() => {})
+      .finally(() => {
+        transitioning.current = false;
+        document.documentElement.classList.remove("hx-theme-swap");
+      });
 
     transition.ready
       .then(() => {

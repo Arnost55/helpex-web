@@ -40,6 +40,69 @@ const SECTIONS: Array<{
   { id: "account", label: "Account", short: "Account", icon: UserRound },
 ];
 
+function UserMenu({
+  user,
+  menuOpen,
+  onToggle,
+  onSignOut,
+}: {
+  user: typeof MOCK_CLERK_USER;
+  menuOpen: boolean;
+  onToggle: () => void;
+  onSignOut: () => void;
+}) {
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={menuOpen}
+        aria-label="Account menu"
+        onClick={onToggle}
+        className="inline-flex h-9 items-center gap-2 rounded-full border border-hx-border bg-hx-surface pr-3 pl-1.5 text-left transition-colors duration-150 ease-out hover:border-hx-border-hover"
+      >
+        <MockAvatar user={user} size="sm" />
+        <span className="hidden text-[12px] font-medium text-hx-ink sm:block">
+          {user.firstName} {user.lastName}
+        </span>
+        <ChevronDown
+          className={`h-3.5 w-3.5 text-hx-muted transition-transform duration-150 ${
+            menuOpen ? "rotate-180" : ""
+          }`}
+          strokeWidth={1.6}
+          aria-hidden="true"
+        />
+      </button>
+
+      {menuOpen && (
+        <div
+          role="menu"
+          className="absolute right-0 top-11 z-40 w-64 rounded-xl border border-hx-border bg-hx-surface p-3 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)]"
+        >
+          <p className="text-[13px] font-medium text-hx-ink">{user.fullName}</p>
+          <p className="mt-0.5 font-mono text-[11px] break-all text-hx-muted">
+            {user.primaryEmail}
+          </p>
+          <p className="mt-2 rounded-md border border-hx-border bg-hx-surface-subtle px-2 py-1 font-mono text-[10px] text-hx-muted">
+            Clerk mock session
+          </p>
+          <div className="mt-3 border-t border-hx-border pt-2">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={onSignOut}
+              className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-[12px] font-medium text-hx-ink-secondary transition-colors duration-150 hover:bg-hx-surface-subtle hover:text-hx-ink"
+            >
+              <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+              Sign out (mock)
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function UserDashboardMock() {
   const [active, setActive] = useState<DashboardSectionId>("overview");
   const [signedIn, setSignedIn] = useState(true);
@@ -110,62 +173,6 @@ export function UserDashboardMock() {
 
   const activeLabel =
     SECTIONS.find((section) => section.id === active)?.label ?? "Overview";
-
-  function UserMenu() {
-    return (
-      <div className="relative">
-        <button
-          type="button"
-          aria-haspopup="menu"
-          aria-expanded={menuOpen}
-          aria-label="Account menu"
-          onClick={() => setMenuOpen((previous) => !previous)}
-          className="inline-flex h-9 items-center gap-2 rounded-full border border-hx-border bg-hx-surface pr-3 pl-1.5 text-left transition-colors duration-150 ease-out hover:border-hx-border-hover"
-        >
-          <MockAvatar user={user} size="sm" />
-          <span className="hidden text-[12px] font-medium text-hx-ink sm:block">
-            {user.firstName} {user.lastName}
-          </span>
-          <ChevronDown
-            className={`h-3.5 w-3.5 text-hx-muted transition-transform duration-150 ${
-              menuOpen ? "rotate-180" : ""
-            }`}
-            strokeWidth={1.6}
-            aria-hidden="true"
-          />
-        </button>
-
-        {menuOpen && (
-          <div
-            role="menu"
-            className="absolute right-0 top-11 z-40 w-64 rounded-xl border border-hx-border bg-hx-surface p-3 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)]"
-          >
-            <p className="text-[13px] font-medium text-hx-ink">{user.fullName}</p>
-            <p className="mt-0.5 font-mono text-[11px] break-all text-hx-muted">
-              {user.primaryEmail}
-            </p>
-            <p className="mt-2 rounded-md border border-hx-border bg-hx-surface-subtle px-2 py-1 font-mono text-[10px] text-hx-muted">
-              Clerk mock session
-            </p>
-            <div className="mt-3 border-t border-hx-border pt-2">
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenuOpen(false);
-                  setSignedIn(false);
-                }}
-                className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-[12px] font-medium text-hx-ink-secondary transition-colors duration-150 hover:bg-hx-surface-subtle hover:text-hx-ink"
-              >
-                <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
-                Sign out (mock)
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-hx-bg font-sans text-hx-ink">
@@ -262,7 +269,15 @@ export function UserDashboardMock() {
                   Mockup
                 </span>
               </div>
-              <UserMenu />
+              <UserMenu
+                user={user}
+                menuOpen={menuOpen}
+                onToggle={() => setMenuOpen((previous) => !previous)}
+                onSignOut={() => {
+                  setMenuOpen(false);
+                  setSignedIn(false);
+                }}
+              />
             </div>
 
             <nav
