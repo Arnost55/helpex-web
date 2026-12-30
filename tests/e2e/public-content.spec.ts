@@ -209,6 +209,53 @@ test.describe("published releases, banner, and FAQ rendering", () => {
     await admin.dispose();
   });
 
+  test("editing a release in admin UI preserves original release date", async ({
+    page,
+    context,
+    playwright,
+    baseURL,
+  }) => {
+    const admin = await newAdminApiContext(playwright, baseURL!, "release-date-admin");
+    const version = `5.${Date.now().toString().slice(-5)}.0`;
+    const created = await admin.post("/api/admin/releases/", {
+      data: {
+        version,
+        channel: "beta",
+        published: false,
+        releasedAt: "2024-05-06",
+        downloads: {},
+        changelog: "Original date UI test",
+      },
+    });
+    expect(created.status()).toBe(200);
+    const release = ((await created.json()) as { release: { id: string } }).release;
+
+    await setTestIp(context, "release-date-ui");
+    await seedDeclinedConsent(page);
+    await loginViaUi(page);
+    await page.locator("aside").getByRole("button", { name: "Releases & changelog" }).click();
+    const section = page.locator('section[aria-label="Releases and changelog"]');
+    await expect(section.getByRole("heading", { name: `v${version}` })).toBeVisible();
+    await section.getByRole("button", { name: `Edit release ${version}` }).click();
+    await section.getByLabel("Version").fill(`${version}-edited`);
+    const patchPromise = page.waitForResponse(
+      (response) =>
+        response.url().includes("/api/admin/releases/") &&
+        response.request().method() === "PATCH",
+    );
+    await section.getByRole("button", { name: "Save release" }).click();
+    expect((await patchPromise).status()).toBe(200);
+    const releases = await admin.get("/api/admin/releases/");
+    const edited = ((await releases.json()) as {
+      releases: Array<{ id: string; version: string; releasedAt: string }>;
+    }).releases.find((entry) => entry.id === release.id);
+    expect(edited).toMatchObject({ version: `${version}-edited`, releasedAt: "2024-05-06" });
+    expect(
+      (await admin.delete(`/api/admin/releases/?id=${encodeURIComponent(release.id)}`)).status(),
+    ).toBe(200);
+    await admin.dispose();
+  });
+
   test("failed site save reverts the optimistic banner toggle", async ({
     page,
     context,

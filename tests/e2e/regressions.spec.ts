@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { DatabaseSync } from "node:sqlite";
+import path from "node:path";
 import {
   newAdminApiContext,
+  newApiContext,
   seedDeclinedConsent,
   setTestIp,
 } from "./helpers";
@@ -39,6 +42,38 @@ test.describe("web safety regressions", () => {
       () => (window as unknown as { __unhandled: string[] }).__unhandled,
     );
     expect(unhandled).toEqual([]);
+  });
+
+  test("analytics retention bounds prune old site events while keeping new ones", async ({
+    playwright,
+    baseURL,
+  }) => {
+    const dbDir = process.env.HELPEX_E2E_DB_DIR;
+    expect(dbDir, "e2e temp DB directory should be available to workers").toBeTruthy();
+    const api = await newApiContext(playwright, baseURL!, "analytics-retention");
+    const db = new DatabaseSync(path.join(dbDir!, "waitlist.sqlite3"));
+    db.exec("PRAGMA busy_timeout = 5000;");
+    try {
+      db.prepare(
+        "INSERT INTO site_events (at, type, path, os) VALUES (?, ?, ?, ?)",
+      ).run("2000-01-01T00:00:00.000Z", "page_view", "/old-retention-fixture", "");
+      const suffix = Date.now().toString(36);
+      const freshPath = `/fresh-retention-${suffix}`;
+      const response = await api.post("/api/analytics/event/", {
+        data: { type: "page_view", path: freshPath },
+      });
+      expect(response.status()).toBe(204);
+      const oldRow = db
+        .prepare("SELECT COUNT(*) AS count FROM site_events WHERE path = ?")
+        .get("/old-retention-fixture") as { count: number | bigint };
+      expect(Number(oldRow.count)).toBe(0);
+      const freshRow = db
+        .prepare("SELECT COUNT(*) AS count FROM site_events WHERE path = ?")
+        .get(freshPath) as { count: number | bigint };
+      expect(Number(freshRow.count)).toBe(1);
+    } finally {
+      db.close();
+    }
   });
 
   test("unauthenticated /admin never embeds analytics data in the response", async ({
