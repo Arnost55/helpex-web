@@ -32,6 +32,8 @@ export interface AnalyticsData {
 }
 
 const SERIES_DAYS = 14;
+const MAX_SITE_EVENT_AGE_DAYS = 90;
+const MAX_SITE_EVENT_ROWS = 100_000;
 
 function buildDays(): string[] {
   const now = new Date();
@@ -77,15 +79,29 @@ export function recordSiteEvent(
   os = "",
 ): void {
   const db = getSiteDb();
+  const now = new Date();
   const statement = db.prepare(
     "INSERT INTO site_events (at, type, path, os) VALUES (?, ?, ?, ?)",
   );
   statement.run(
-    new Date().toISOString(),
+    now.toISOString(),
     type,
     path.slice(0, 200),
     os.slice(0, 40),
   );
+
+  // Keep the analytics table bounded: drop events past the retention window,
+  // then cap total rows to the newest MAX_SITE_EVENT_ROWS.
+  const cutoff = new Date(
+    now.getTime() - MAX_SITE_EVENT_AGE_DAYS * 24 * 60 * 60 * 1000,
+  ).toISOString();
+  db.prepare("DELETE FROM site_events WHERE at < ?").run(cutoff);
+  db.prepare(
+    `DELETE FROM site_events
+     WHERE id NOT IN (
+       SELECT id FROM site_events ORDER BY id DESC LIMIT ?
+     )`,
+  ).run(MAX_SITE_EVENT_ROWS);
 }
 
 function getEventSeries(

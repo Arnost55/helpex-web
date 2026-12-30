@@ -135,9 +135,11 @@ export function WaitlistSection() {
 
   async function restoreEntry(id: number) {
     try {
-      const response = await fetch(assetPath("/api/admin/waitlist/restore/?id=" + id), {
+      const response = await fetch(assetPath("/api/admin/waitlist/restore/"), {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
+        body: JSON.stringify({ id }),
       });
       if (!response.ok) {
         throw new Error("Could not restore entry.");
@@ -150,7 +152,16 @@ export function WaitlistSection() {
 
   function exportCsv() {
     const url = new URL(assetPath("/api/admin/export/"), window.location.origin);
-    url.searchParams.set("view", "all");
+    // Export exactly what the admin is currently looking at: active (non
+    // soft-deleted) rows matching the active status/search filters.
+    url.searchParams.set("view", "active");
+    if (statusFilter !== "all") {
+      url.searchParams.set("status", statusFilter);
+    }
+    const trimmedQuery = query.trim();
+    if (trimmedQuery) {
+      url.searchParams.set("q", trimmedQuery);
+    }
     window.location.href = url.toString();
   }
 

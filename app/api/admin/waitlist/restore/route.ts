@@ -5,6 +5,42 @@ import { restoreWaitlistEntry, tryAddAuditEvent } from "@/lib/waitlist-store";
 
 export const runtime = "nodejs";
 
+const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
+
+function parseEntryId(value: unknown): number | null {
+  const parsed = typeof value === "number" ? value : Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+async function readRequestedId(request: Request): Promise<number | null> {
+  // Accept the id from the query string (older UI/API callers) or the JSON
+  // body. Query takes precedence when present; otherwise parse an optional
+  // body without requiring one.
+  const queryId = new URL(request.url).searchParams.get("id");
+  if (queryId !== null) {
+    return parseEntryId(queryId);
+  }
+
+  let raw: string;
+  try {
+    raw = await request.text();
+  } catch {
+    return null;
+  }
+  if (!raw.trim()) {
+    return null;
+  }
+  try {
+    const body: unknown = JSON.parse(raw);
+    if (typeof body !== "object" || body === null || Array.isArray(body)) {
+      return null;
+    }
+    return parseEntryId((body as Record<string, unknown>).id);
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: Request) {
   const limited = enforceApiRateLimit(request, "admin-waitlist-restore", 60);
   if (limited) {
@@ -18,19 +54,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
-  }
-  if (typeof body !== "object" || body === null || Array.isArray(body)) {
-    return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
-  }
-
-  const rawId = (body as Record<string, unknown>).id;
-  const id = typeof rawId === "number" ? rawId : Number(rawId);
-  if (!Number.isInteger(id) || id <= 0) {
+  const id = await readRequestedId(request);
+  if (id === null) {
     return NextResponse.json({ error: "Invalid entry id." }, { status: 400 });
   }
 
@@ -39,11 +64,11 @@ export async function POST(request: Request) {
     if (!restored) {
       return NextResponse.json(
         { error: "Entry not found or was not removed." },
-        { status: 404 },
+        { status: 404, headers: NO_STORE_HEADERS },
       );
     }
     tryAddAuditEvent("restore", id);
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS });
   } catch (error) {
     console.error(
       "[admin] Could not restore waitlist entry:",

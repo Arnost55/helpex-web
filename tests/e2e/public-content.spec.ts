@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  loginViaUi,
   newAdminApiContext,
   newApiContext,
   seedDeclinedConsent,
@@ -136,6 +137,115 @@ test.describe("published releases, banner, and FAQ rendering", () => {
     await expect(page.getByText("No public installer or checksum yet")).toBeVisible();
 
     await anon.dispose();
+    await admin.dispose();
+  });
+
+  test("rejects malformed site payloads and preserves release dates on edit", async ({
+    playwright,
+    baseURL,
+  }) => {
+    const suffix = uniqueSuffix();
+    const admin = await newAdminApiContext(playwright, baseURL!, "content-validation-admin");
+    const marker = `should-not-save-${suffix}`;
+
+    const badBanner = await admin.patch("/api/admin/site/", {
+      data: { banner: { active: "yes", message: marker } },
+    });
+    expect(badBanner.status()).toBe(400);
+    const badFaqShape = await admin.patch("/api/admin/site/", {
+      data: { banner: { active: true, message: marker }, faqs: "not-an-array" },
+    });
+    expect(badFaqShape.status()).toBe(400);
+    const badFaqEntry = await admin.patch("/api/admin/site/", {
+      data: {
+        banner: { active: true, message: marker },
+        faqs: [{ id: `faq-${suffix}`, question: "Q", answer: "" }],
+      },
+    });
+    expect(badFaqEntry.status()).toBe(400);
+    const duplicateFaqs = await admin.patch("/api/admin/site/", {
+      data: {
+        faqs: [
+          { id: "dup", question: "Q1", answer: "A1" },
+          { id: "dup", question: "Q2", answer: "A2" },
+        ],
+      },
+    });
+    expect(duplicateFaqs.status()).toBe(400);
+
+    // Failed validation must not have mutated the banner.
+    const site = await admin.get("/api/admin/site/");
+    expect(site.status()).toBe(200);
+    const siteBody = (await site.json()) as { banner: { message: string } };
+    expect(siteBody.banner.message).not.toBe(marker);
+
+    const version = `8.${Date.now().toString().slice(-5)}.0`;
+    const created = await admin.post("/api/admin/releases/", {
+      data: {
+        version,
+        channel: "beta",
+        published: false,
+        releasedAt: "2025-01-02",
+        downloads: {},
+        changelog: "Original release date test",
+      },
+    });
+    expect(created.status()).toBe(200);
+    const release = ((await created.json()) as { release: { id: string } }).release;
+
+    const edited = await admin.patch("/api/admin/releases/", {
+      data: { id: release.id, version: `${version}-edited`, changelog: "Updated" },
+    });
+    expect(edited.status()).toBe(200);
+    const releases = await admin.get("/api/admin/releases/");
+    const editedRelease = ((await releases.json()) as {
+      releases: Array<{ id: string; releasedAt: string; version: string }>;
+    }).releases.find((entry) => entry.id === release.id);
+    expect(editedRelease).toMatchObject({
+      version: `${version}-edited`,
+      releasedAt: "2025-01-02",
+    });
+    expect((await admin.delete(`/api/admin/releases/?id=${encodeURIComponent(release.id)}`)).status()).toBe(200);
+    await admin.dispose();
+  });
+
+  test("failed site save reverts the optimistic banner toggle", async ({
+    page,
+    context,
+    playwright,
+    baseURL,
+  }) => {
+    const admin = await newAdminApiContext(playwright, baseURL!, "content-rollback-admin");
+    expect(
+      (
+        await admin.patch("/api/admin/site/", {
+          data: { banner: { active: false, message: "", ctaLabel: "", ctaHref: "" } },
+        })
+      ).status(),
+    ).toBe(200);
+    await setTestIp(context, "content-rollback-ui");
+    await loginViaUi(page);
+    await page.locator("aside").getByRole("button", { name: "Site controls" }).click();
+    const toggle = page.getByRole("switch", { name: "Announcement banner active" });
+    await expect(toggle).toBeVisible();
+
+    await page.route("**/api/admin/site/", async (route) => {
+      if (route.request().method() === "PATCH") {
+        await route.fulfill({
+          status: 500,
+          contentType: "application/json",
+          body: JSON.stringify({ error: "Simulated save failure" }),
+        });
+        return;
+      }
+      await route.continue();
+    });
+
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+    await toggle.click();
+    await expect(page.getByText("Simulated save failure")).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+    await page.unroute("**/api/admin/site/");
     await admin.dispose();
   });
 });
