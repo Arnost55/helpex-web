@@ -70,4 +70,17 @@ All admin sections, team profiles, and analytics are wired to live SQLite-backed
 
 > **2026-12-25:** the live feature set (API routes, SQLite stores, admin dashboard) requires a **Node.js server with a persistent disk** — it does not run on a pure static export, GitHub Pages, or a static Cloudflare Pages upload. See `docs/deployment.md`; the production host decision is open (audit item DEC-3). The static-export GitHub Pages workflow (`deploy-pages.yml`), `verify:export` check, and static `out/` deployment flow were removed; CI now runs typecheck, build, and Playwright in `.github/workflows/ci.yml`.
 
+### Container image
+
+A production image is published to GHCR at `ghcr.io/arnost55/helpex-web` (tags `latest`, `main`, `sha-<short>`, and `v*` git tags; `linux/amd64` + `linux/arm64`) by `.github/workflows/docker-publish.yml`:
+
+```bash
+docker run -d --name helpex-web -p 3000:3000 \
+  -v helpex-web-data:/app/data \
+  --env-file .env \
+  ghcr.io/arnost55/helpex-web:latest
+```
+
+The container runs as non-root uid 1001 on port 3000, defaults `WAITLIST_DB_PATH` to `/app/data/waitlist.sqlite3`, and requires a persistent volume at `/app/data`. It accepts runtime env vars from `.env.example` (for example `ADMIN_PASSWORD` + `ADMIN_SESSION_SECRET` to enable `/admin`, and the Resend settings for contact email); see `docs/deployment.md` for the full container reference.
+
 The interactive architecture map and permission matrix are illustrative concept views. Product lifecycle and workspace mockups have been removed. First-party, consent-gated anonymous analytics is connected server-side; no model, MCP server, approval backend, or third-party tracking script is connected.

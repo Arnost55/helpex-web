@@ -1,0 +1,22 @@
+# Version control and CI
+.git
+.github
+
+# Build artifacts and dependencies (rebuilt inside the image)
+.next
+node_modules
+out
+*.tsbuildinfo
+
+# Local databases, test artifacts, and logs
+data
+test-results
+playwright-report
+blob-report
+*.log
+
+# Local secrets and docs/tests not needed at runtime
+.env
+.env.*
+docs
+tests

@@ -8,6 +8,29 @@
 
 > **Status update 2026-12-06 (ARN-48, historical):** this note described `.github/workflows/deploy-pages.yml` building `out/` on pushes to `main`. **Removed as of 2026-12-26:** `npm run build` is plain `next build`, the `out/` + `verify-export.mjs` + `_headers` flow belonged to the superseded static path, and both the workflow and `verify-export.mjs` have been deleted. `scripts/apply-csp-hashes.mjs` is **not** invoked by any npm script. `public/_headers` served as the historical base template (`script-src 'self'; style-src 'self'`); GitHub Pages ignores `_headers`, so the header caveat below stands.
 
+## Container image (GHCR)
+
+Production container image published by `.github/workflows/docker-publish.yml`:
+
+- **Image:** `ghcr.io/arnost55/helpex-web`
+- **Triggers:** pushes to `main` and `v*` tags (publish), pull requests that touch image-relevant paths (build only, no push), and manual `workflow_dispatch`.
+- **Tags:** `latest` (default branch `main` only), the branch name (`main`, or the dispatched branch on a manual run of that branch), `sha-<short>` (commit SHA), and the git tag name for `v*` tags.
+- **Platforms:** `linux/amd64,linux/arm64`.
+
+```bash
+docker run -d --name helpex-web -p 3000:3000 \
+  -v helpex-web-data:/app/data \
+  --env-file .env \
+  ghcr.io/arnost55/helpex-web:latest
+```
+
+- **Runtime env vars** (set as needed; see `.env.example`): `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, `VCARD_TARGET_URL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`. `WAITLIST_DB_PATH` defaults to `/app/data/waitlist.sqlite3` inside the image; the SQLite stores are created automatically on first use.
+- **Persistent volume:** mount a writable volume at `/app/data` (for example `-v helpex-web-data:/app/data`). Without it, waitlist/admin/inbox data is lost when the container is replaced. Host bind mounts must be writable by uid 1001.
+- **Process:** runs as non-root `nextjs` (uid 1001, gid 1001), listens on port 3000 (`HOSTNAME=0.0.0.0`), and healthchecks `http://127.0.0.1:${PORT}/`.
+- **Build args:** `SITE_BASE_PATH` (default empty) and `SITE_URL` (must be a valid origin; when unset or blank the app falls back to `https://helpex.dev` at a domain root, or `https://arnost55.github.io` when a base path is set) are baked at build time (`next build`, `output: "standalone"`), so changing them requires rebuilding the image (`--build-arg`). `SITE_URL` is not listed in `.env.example`: set it as a build arg, and do not pass a blank runtime `SITE_URL` (the layout passes it to `new URL()`).
+- **GHCR visibility:** new packages default to private. Set the package visibility to public in the repository/package settings if the image should be pullable without authentication (or link the package to the repository).
+- Docker CLI is not installed on the current development machine; the first real image build happens in GitHub Actions (or on any machine with Docker).
+
 ## GitHub Pages (removed 2026-12-26)
 
 The legacy `.github/workflows/deploy-pages.yml` workflow was removed. It previously built and published `out/` whenever a commit reached `main` and could be started manually from **Actions** using **Build and deploy HelpeX website → Run workflow**; its deployment job exposed the published URL under **Settings → Pages**.

@@ -2,8 +2,12 @@ import type { NextConfig } from "next";
 
 const rawBasePath = (process.env.SITE_BASE_PATH ?? "").trim().replace(/\/+$/, "");
 const basePath = rawBasePath && !rawBasePath.startsWith("/") ? `/${rawBasePath}` : rawBasePath;
+const isStandaloneBuild = process.env.NEXT_STANDALONE === "1";
 
 const nextConfig: NextConfig = {
+  // Docker builds set NEXT_STANDALONE=1 to emit .next/standalone; local and CI
+  // `next start` / Playwright keep the default server output.
+  ...(isStandaloneBuild ? { output: "standalone" as const } : {}),
   // GitHub Pages project sites are served from /<repository-name>.
   // Leave this empty for deployments mounted at a domain root.
   basePath,
