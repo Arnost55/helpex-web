@@ -15,8 +15,8 @@ playwright-report
 blob-report
 *.log
 
-# Local secrets and docs/tests not needed at runtime
+# Local secrets and docs; tests are kept because playwright.config.ts imports
+# tests/e2e/env, and `next build` typechecks the whole project.
 .env
 .env.*
 docs
-tests
